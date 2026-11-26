@@ -108,6 +108,15 @@ function filterGames(q){q=q.trim().toLowerCase();let n=0;document.querySelectorA
 document.addEventListener('keydown',e=>{const m=document.getElementById('loginModal');if(!m.classList.contains('open'))return;if(e.key==='Escape')closeLogin()});
 </script>
 <!-- MÓDULO PLATAFORMA (as 3 linhas que entram no site real) -->
+<script>
+/* Integração com o servidor AboboraBet (aboborabet-api no Render).
+   Com as credenciais da NexusGGR preenchidas no Render, troque catalogoRemoto: null pelo endereço abaixo para usar nomes e capas oficiais:
+   "https://aboborabet-api.onrender.com/api/catalogo" */
+window.ABOBORA_CONFIG = {
+  catalogoRemoto: null,
+  integracao: { ativa: true, endpoint: "https://aboborabet-api.onrender.com/api/abrir" }
+};
+</script>
 <link rel="stylesheet" href="modulo/abobora-plataforma.css">
 <script src="data/catalogo-jogos.js"></script>
 <script src="modulo/abobora-crash.js"></script>
