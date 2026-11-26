@@ -1,0 +1,8 @@
+{
+  "name": "aboborabet-api",
+  "private": true,
+  "type": "module",
+  "description": "Servidor AboboraBet ⇄ NexusGGR (credenciais só no servidor)",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" }
+}

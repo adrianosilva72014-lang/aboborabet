@@ -361,7 +361,7 @@
     var api = integration();
     if (api && g.prov.code) {
       var btn = $('[data-ab="play"]'); btn.textContent = 'ABRINDO…'; btn.disabled = true;
-      fetch(api.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+      fetch(api.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ acao: 'abrir', fornecedor: g.prov.code, jogo: g.slug, idioma: 'pt', lobby: location.href.split('#')[0] }) })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d && d.url) openFrame(d.url); else throw new Error(d && d.erro || 'sem url'); })
@@ -531,8 +531,31 @@
   }
 
   /* ---------------- Início ---------------- */
+  // catálogo oficial do agregador (quando o servidor estiver com credenciais); senão, usa o catálogo local
+  function mergeRemote(remote) {
+    if (!remote || !remote.jogos || !remote.jogos.length) return;
+    var origProv = (DATA.fornecedores || []).filter(function (p) { return p.id === 'originals'; });
+    var origGames = (DATA.jogos || []).filter(function (j) { return j.original; });
+    var popSlugs = (DATA.populares || []).map(function (k) { return k.split('/').slice(1).join('/'); });
+    var jogos = origGames.concat(remote.jogos.map(function (j) { j.popular = popSlugs.indexOf(j.slug) > -1; return j; }));
+    var bySlug = {}; jogos.forEach(function (j) { if (!bySlug[j.slug]) bySlug[j.slug] = j.id; });
+    DATA = { categorias: DATA.categorias, fornecedores: origProv.concat(remote.fornecedores), jogos: jogos,
+             populares: popSlugs.map(function (s) { return bySlug[s]; }).filter(Boolean) };
+  }
+  var remoteTried = false;
   function init() {
     if (!DATA || !DATA.jogos) { console.warn('AboboraBet: data/catalogo-jogos.js não carregado.'); return; }
+    if (CFG.catalogoRemoto && !remoteTried && window.fetch) {
+      remoteTried = true;
+      var ctl = window.AbortController ? new AbortController() : null;
+      var to = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+      fetch(CFG.catalogoRemoto, ctl ? { signal: ctl.signal } : {})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { mergeRemote(d); })
+        .catch(function () { /* sem servidor: catálogo local */ })
+        .then(function () { clearTimeout(to); init(); });
+      return;
+    }
     buildCatalog();
     mount();
     enhanceHome();
