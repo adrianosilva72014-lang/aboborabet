@@ -1,0 +1,11 @@
+# AboboraBet — site demonstrativo
+
+Site estático da AboboraBet: página inicial, **Abóbora Crash** (jogo original, modo demonstrativo com fichas sem valor) e catálogo com 1.292 jogos de 21 fornecedores, com página de cada fornecedor e de cada jogo.
+
+- Abra `index.html` (não precisa de build).
+- Catálogo: `data/catalogo-jogos.js`.
+- Módulo: `modulo/abobora-plataforma.js` (catálogo, rotas, fornecedor, jogo, menu, favoritos) e `modulo/abobora-crash.js`.
+
+Protótipo de apresentação: sem apostas, depósitos ou pagamentos reais. Os jogos dos fornecedores ficam em modo demonstrativo até a integração licenciada com o agregador.
+
+O Abóbora Crash foi adaptado do jogo crash do CrashX Portal (MIT © Script.Casino).

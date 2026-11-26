@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AboboraBet — prévia</title>
+<!-- Prévia AboboraBet: estrutura do site atual + Módulo Plataforma + Abóbora Crash. Arte própria AboboraBet. Modo demonstrativo. -->
+<style>
+:root{--bg:#090b10;--panel:#11151e;--panel2:#171d28;--line:#303744;--gold:#ffb21b;--orange:#ff650b;--text:#fff;--muted:#aeb4c0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#080808;color:var(--text);font-family:Arial,Helvetica,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input{font:inherit}button{cursor:pointer}
+.site{max-width:520px;margin:0 auto;min-height:100vh}
+.top2{display:flex;align-items:center;gap:6px;padding:8px 10px 6px;background:#0b0b0b;border-bottom:1px solid #3a2208;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #ff6a0033}
+.menu2{width:40px;height:40px;flex:none;border:1px solid #3a3a3a;border-radius:12px;background:#151515;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 9px}
+.menu2 i{height:3px;border-radius:2px;background:#fff;display:block}
+.brand2{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;overflow:hidden}.brand2 img{height:40px;width:auto}
+.wm{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-style:italic;font-size:clamp(16px,5.2vw,26px);letter-spacing:.4px;line-height:1;white-space:nowrap;color:#eee;text-shadow:0 2px 0 #4a1c00}
+.wm span{background:linear-gradient(#ffd33b,#ff7a0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wallet2{flex:none;border:2px solid #ff8a16;border-radius:26px;background:#120d08;color:#ffb21b;font-weight:900;font-size:14px;padding:6px 10px}
+.search2{flex:none;width:34px;height:34px;background:none;border:0;color:#fff;font-size:20px}
+.searchbar{padding:10px 16px 0}.searchbar input{width:100%;padding:13px 14px;border:1px solid #57402b;border-radius:12px;background:#090c12;color:#fff}.searchbar p{color:#aeb4c0;text-align:center;font-size:13px}
+.hero2{display:grid;grid-template-columns:627fr 287fr;gap:1.2%;padding:8px 1.4% 0}
+.ph{border:1px solid #a85c18;border-radius:14px;background:linear-gradient(120deg,#2a1406,#07090f);display:grid;place-items:center;color:#ffb21b;font-weight:900;font-style:italic;text-align:center}
+.banner2{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:546/578;border:1px solid #a85c18}.hero-track{display:flex;height:100%;transition:transform .6s ease}.hero-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover}.promos2{display:grid;grid-template-rows:repeat(3,1fr);gap:6px;min-height:0}.promos2 button{padding:0;border:1px solid #a85c18;border-radius:12px;overflow:hidden;background:#111;min-height:0}.promos2 img{width:100%;height:100%;object-fit:cover;display:block}
+.welcome{margin:8px 1.4% 0;height:48px;border:1px solid #e77b13;border-radius:14px;display:flex;align-items:center;overflow:hidden;color:#ff9c2c;font-weight:800;white-space:nowrap}.mq{flex:none;padding-left:14px;animation:mq 26s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.mq{animation:none}}
+.cats2{display:flex;gap:1.6%;padding:16px 2% 18px}.cats2 button{flex:1;padding:0;background:none;border:0;min-width:0}
+.cats2 img{width:100%;display:block}
+.feat{margin-top:4px;padding:12px 1.5% 16px;background:#0b0b0d;border-top:1px solid #4a2a0d;border-radius:16px 16px 0 0}
+.feat-head{display:flex;align-items:center;gap:8px;padding:0 6px 10px}.feat-head .fl{font-size:28px}.feat-head h2{margin:0;font-size:clamp(18px,5.3vw,26px);font-weight:700;flex:1}
+.feat-head button{background:none;border:0;color:#ffb21b;font-weight:800;font-size:15px}
+.feat-games{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4%}.feat-games .game img{aspect-ratio:345/465;object-fit:cover;border-radius:14px}.ft{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #754114;border-radius:14px;background:linear-gradient(145deg,#1c1209,#0a0a0d);color:#fff;font-weight:800;font-size:clamp(11px,3vw,14px);text-align:center;padding:6px}.ft b{font-size:clamp(24px,7vw,34px)}.ft small{color:#ffb21b;font-size:clamp(9px,2.4vw,11px);font-weight:700}.ft:hover{border-color:#ffb21b}.feat-games .game{aspect-ratio:auto;padding:0;border:0;border-radius:14px;background:none}
+.feat-games img{width:100%;height:auto;display:block}
+.section{padding:0 12px 18px;margin-top:8px}
+.section-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #242d3b;border-radius:12px;background:linear-gradient(90deg,#131923,#0c1018);margin-bottom:13px;min-height:54px}
+.provider-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#ffcc39,#f47a09);display:grid;place-items:center;color:#251100;font-size:20px;font-weight:1000}
+.section-head h2{font-size:18px;margin:0;font-weight:700}.section-head .viewall{margin-left:auto;color:#ffb21b;font-size:13px;font-weight:800;background:none;border:0;padding:0}
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
+.game{position:relative;border-radius:15px;overflow:hidden;aspect-ratio:.76;background:#171b24;box-shadow:0 5px 14px #0008;transition:transform .18s,box-shadow .18s}
+.game img{width:100%;height:100%;object-fit:cover;display:block}
+.heart{position:absolute;right:8px;top:7px;border:0;background:transparent;color:white;font-size:25px;line-height:1;text-shadow:0 2px 5px #000}
+.more{text-align:center;color:#dfe2e9;padding:18px 0 4px;font-size:15px}.more button{margin-top:10px;border:0;background:none;color:#fff;font-size:16px}
+.legal{margin:6px 16px 14px;padding:14px;border:1px solid #303744;border-radius:12px;color:#aeb4c0;font-size:12px;line-height:1.6;text-align:center}
+.demo-tag{margin:0 16px 18px;color:#7f8795;font-size:11px;text-align:center}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:30;width:min(100%,520px);background:#0b0b0b;border-top:1px solid #4a5362;padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav .hot{display:grid;grid-template-columns:repeat(5,1fr);height:72px}.bottom-nav .hot button{background:none;border:0;color:#b8bec8;font-size:11px}
+.login-modal{position:fixed;inset:0;z-index:100;background:#000c;display:none;align-items:center;justify-content:center;padding:18px}.login-modal.open{display:flex}
+.login-card{width:min(100%,410px);border:1px solid #ed8a18;border-radius:22px;padding:25px;background:radial-gradient(circle at top,#42200d,#11141c 60%);position:relative}
+.login-card h2{margin:0 0 6px;font-size:26px;color:#ffb21b}.close{position:absolute;right:14px;top:12px;background:none;border:0;color:#fff;font-size:25px}
+.login-card input{width:100%;padding:13px 14px;border:1px solid #57402b;border-radius:11px;background:#090c12;color:#fff;margin-top:8px}
+.login-submit{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#ffc52c,#ff6909);font-weight:900}
+</style>
+</head>
+<body>
+<div class="site">
+  <header class="top2">
+    <button class="menu2" aria-label="Abrir menu" onclick="scrollToId('categorias')"><i></i><i></i><i></i></button>
+    <div class="brand2"><img src="" data-ph="logo" alt="" width="45" height="40"><div class="wm">ABOBORA<span>BET</span></div></div>
+    <button class="wallet2" onclick="openLogin()" aria-label="Carteira">R$ 0,00</button>
+    <button class="search2 search-btn" aria-label="Buscar" aria-expanded="false" onclick="toggleSearch()">⌕</button>
+  </header>
+  <div class="searchbar" id="searchbar" hidden><input id="busca" type="search" placeholder="Buscar jogos" oninput="filterGames(this.value)"><p id="noResults" hidden>Nenhum jogo encontrado.</p></div>
+  <section class="hero2"><div class="banner2"><div class="hero-track" id="heroTrack"><img src="assets/hero-2.svg" alt="Bônus de boas-vindas"><img src="assets/hero-3.svg" alt="Torneio Coroa de Ouro"></div></div><div class="promos2"><button onclick="openLogin()"><img src="assets/promo-1.svg" alt="Bônus VIP"></button><button onclick="openLogin()"><img src="assets/promo-2.svg" alt="Giros grátis"></button><button onclick="openLogin()"><img src="assets/promo-3.svg" alt="Cashback"></button></div></section>
+  <div class="welcome"><span class="mq">🎃 Seja bem-vindo à AboboraBet! &nbsp;·&nbsp; 👑 Abóbora Crash: o jogo original da casa &nbsp;·&nbsp; 1.292 jogos de 21 fornecedores &nbsp;·&nbsp; Prévia em modo demonstrativo &nbsp;·&nbsp; </span><span class="mq" aria-hidden="true">🎃 Seja bem-vindo à AboboraBet! &nbsp;·&nbsp; 👑 Abóbora Crash: o jogo original da casa &nbsp;·&nbsp; 1.292 jogos de 21 fornecedores &nbsp;·&nbsp; Prévia em modo demonstrativo &nbsp;·&nbsp; </span></div>
+  <nav class="cats2" id="categorias" aria-label="Categorias de jogos">
+    <button onclick="scrollToId('populares')"><img data-ph="cat" alt="Jogos Populares"></button>
+    <button onclick="scrollToId('esportes')"><img data-ph="cat" alt="Apostas Esportivas"></button>
+    <button onclick="scrollToId('pragmatic')"><img data-ph="cat" alt="Slots"></button>
+    <button onclick="openLogin()"><img data-ph="cat" alt="Cassino Ao Vivo"></button>
+    <button onclick="AboboraPlataforma.abrirJogo('originals/abobora-crash')"><img data-ph="cat" alt="Crash"></button>
+    <button onclick="openLogin()"><img data-ph="cat" alt="Promoções"></button>
+  </nav>
+  <section class="feat" id="populares"><div class="feat-head"><span class="fl">🔥</span><h2>Jogos em Destaque</h2><button onclick="openLogin()">Ver Todos ›</button></div>
+    <div class="feat-games"><button class="game"><img src="modulo/img/abobora-crash.svg" alt="Abóbora Crash"></button>
+      <button class="ft" onclick="AboboraPlataforma.abrirFornecedor('__pop')"><b>🔥</b>Populares<small>24 jogos</small></button>
+      <button class="ft" onclick="AboboraPlataforma.abrirFornecedor('__todos')"><b>🎰</b>Todos os jogos<small>1.292 jogos</small></button>
+      <button class="ft" onclick="AboboraPlataforma.abrirFornecedor('__favs')"><b>♥</b>Favoritos<small>salvos no aparelho</small></button></div></section>
+  <footer class="legal">+18 · Jogue com responsabilidade. Prévia demonstrativa: sem apostas, depósitos ou pagamentos reais. Capas provisórias AboboraBet até a integração licenciada com o agregador.</footer>
+  <p class="demo-tag">Demonstração visual da AboboraBet</p>
+</div>
+<nav class="bottom-nav" aria-label="Navegação inferior"><div class="hot"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">Início</button><button onclick="openLogin()">Promoções</button><button onclick="openLogin()">Depósito</button><button onclick="openLogin()">Bônus</button><button onclick="openLogin()">Perfil</button></div></nav>
+<div class="login-modal" id="loginModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeLogin()"><div class="login-card"><button class="close" onclick="closeLogin()">×</button><h2>Acesse sua conta</h2>
+  <form onsubmit="event.preventDefault();document.getElementById('loginMsg').textContent='Demonstração visual: login ainda não conectado.'"><input id="email" placeholder="E-mail ou usuário"><input id="password" type="password" placeholder="Senha"><button class="login-submit">ENTRAR</button><p id="loginMsg"></p></form></div></div>
+<script>
+/* marcadores de imagem (no site real são as imagens embutidas) */
+(function(){
+  function ph(t,w,h,c){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="#120800"/></linearGradient></defs><rect width="'+w+'" height="'+h+'" fill="url(#g)"/><text x="50%" y="82%" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="'+(w/9)+'" fill="#fff">'+t.replace(/&/g,'&amp;')+'</text><text x="50%" y="45%" text-anchor="middle" font-size="'+(w/3)+'">🎰</text></svg>');}
+  var cols=['#c2410c','#7c3aed','#b91c1c','#0e7490','#a16207','#be185d','#15803d','#1d4ed8'];
+  document.querySelectorAll('[data-games]').forEach(function(box){
+    box.dataset.games.split('|').forEach(function(n,i){
+      var src=ph(n.length>14?n.slice(0,13)+'…':n,300,395,cols[i%8]);
+      box.insertAdjacentHTML('beforeend', box.dataset.kind==='feat' ? '<button class="game" onclick="openLogin()"><img src="'+src+'" alt="'+n+'"></button>' : '<article class="game"><img src="'+src+'" alt="'+n+'" loading="lazy"><button class="heart" aria-label="Favoritar" aria-pressed="false" onclick="favorite(this)">♡</button></article>');
+    });
+  });
+  var ic={'Jogos':'🔥','Apostas':'⚽','Slots':'🎰','Cassino':'🎲','Crash':'🚀','Promoções':'💎'};
+  document.querySelectorAll('[data-ph="cat"]').forEach(function(i){var w=i.alt.split(' ');i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1209"/><stop offset="1" stop-color="#0a0a0d"/></linearGradient></defs><rect x="2" y="2" width="136" height="146" rx="22" fill="url(#g)" stroke="#a85c18" stroke-width="3"/><text x="70" y="78" text-anchor="middle" font-size="52">'+(ic[w[0]]||'🎃')+'</text><text x="70" y="112" text-anchor="middle" font-family="Arial" font-weight="700" font-size="17" fill="#fff">'+w[0]+'</text>'+(w[1]?'<text x="70" y="132" text-anchor="middle" font-family="Arial" font-weight="700" font-size="17" fill="#fff">'+w.slice(1).join(' ')+'</text>':'')+'</svg>');});
+  (function(){var t=document.getElementById('heroTrack'),i=0;setInterval(function(){i=(i+1)%2;t.style.transform='translateX(-'+(i*100)+'%)';},4500);})();
+  document.querySelector('[data-ph="logo"]').src='assets/mascote.svg';
+})();
+/* script original do site (copiado do index.html atual) */
+let lastFocus=null;
+function openLogin(){lastFocus=document.activeElement;const m=document.getElementById('loginModal');m.classList.add('open');document.getElementById('email').focus()}
+function closeLogin(){document.getElementById('loginModal').classList.remove('open');document.getElementById('loginMsg').textContent='';lastFocus&&lastFocus.focus()}
+function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+function favorite(b){const on=b.textContent==='♡';b.textContent=on?'♥':'♡';b.style.color=on?'#ff9b16':'#fff';b.setAttribute('aria-pressed',on)}
+function toggleSearch(){const bar=document.getElementById('searchbar'),btn=document.querySelector('.search-btn');bar.hidden=!bar.hidden;btn.setAttribute('aria-expanded',!bar.hidden);if(!bar.hidden)document.getElementById('busca').focus();else{document.getElementById('busca').value='';filterGames('')}}
+function filterGames(q){q=q.trim().toLowerCase();let n=0;document.querySelectorAll('.game').forEach(g=>{const ok=!q||g.querySelector('img').alt.toLowerCase().includes(q);g.style.display=ok?'':'none';if(ok)n++});document.querySelectorAll('.section').forEach(s=>{s.style.display=[...s.querySelectorAll('.game')].some(g=>g.style.display!=='none')?'':'none'});document.getElementById('noResults').hidden=n>0}
+document.addEventListener('keydown',e=>{const m=document.getElementById('loginModal');if(!m.classList.contains('open'))return;if(e.key==='Escape')closeLogin()});
+</script>
+<!-- MÓDULO PLATAFORMA (as 3 linhas que entram no site real) -->
+<link rel="stylesheet" href="modulo/abobora-plataforma.css">
+<script src="data/catalogo-jogos.js"></script>
+<script src="modulo/abobora-crash.js"></script>
+<script src="modulo/abobora-plataforma.js"></script>
+</body>
+</html>
