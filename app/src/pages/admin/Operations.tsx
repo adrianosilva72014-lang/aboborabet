@@ -12,7 +12,7 @@ export function Customers() {
   const [list, setList] = useState<Profile[] | null>(null);
   const [q, setQ] = useState("");
   useEffect(() => { fetchAll<Profile>((a, b) => supabase.from("profiles").select("*").order("created_at", { ascending: false }).range(a, b)).then(setList); }, []);
-  const shown = useMemo(() => (list ?? []).filter((p) => !q || [p.full_name, p.email, p.cpf, p.phone].some((x) => x.toLowerCase().includes(q.toLowerCase().replace(/[.\-()\s]/g, "")) || x.toLowerCase().includes(q.toLowerCase()))), [list, q]);
+  const shown = useMemo(() => (list ?? []).filter((p) => !q || [p.full_name, p.email, p.cpf ?? "", p.phone ?? ""].some((x) => x.toLowerCase().includes(q.toLowerCase().replace(/[.\-()\s]/g, "")) || x.toLowerCase().includes(q.toLowerCase()))), [list, q]);
   if (!list) return <PageLoader />;
   return (
     <div>
@@ -23,7 +23,7 @@ export function Customers() {
           {shown.slice(0, 300).map((p) => (
             <Link key={p.id} to={`/admin/clientes/${p.id}`} className="flex items-center gap-3 p-4 hover:bg-white/[0.06]">
               <div className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] font-semibold text-gold">{p.full_name[0]}</div>
-              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{p.full_name} {p.role === "admin" && <span className="ml-1 text-xs text-gold-light">admin</span>}</p><p className="truncate text-xs text-mute">{p.email} · {maskPhone(p.phone)}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{p.full_name} {p.role === "admin" && <span className="ml-1 text-xs text-gold-light">admin</span>}</p><p className="truncate text-xs text-mute">{p.email}{p.phone ? ` · ${maskPhone(p.phone)}` : ""}</p></div>
               <span className="text-xs text-mute">{dateShort(p.created_at)}</span>
             </Link>
           ))}
@@ -54,9 +54,9 @@ export function CustomerDetail() {
         <Stat label="Números" value={String(paid.reduce((s, o) => s + o.quantity, 0))} />
       </div>
       <div className="card mt-4 grid gap-3 p-4 text-sm sm:grid-cols-2">
-        <p><span className="text-mute">CPF:</span> {maskCPF(p.cpf)}</p><p><span className="text-mute">Nascimento:</span> {dateShort(p.birth_date + "T12:00:00")}</p>
+        <p><span className="text-mute">CPF:</span> {p.cpf ? maskCPF(p.cpf) : "—"}</p><p><span className="text-mute">Nascimento:</span> {p.birth_date ? dateShort(p.birth_date + "T12:00:00") : "—"}</p>
         <p><span className="text-mute">E-mail:</span> {p.email}</p>
-        <p><span className="text-mute">Telefone:</span> <a className="text-gold-light" href={`https://wa.me/55${onlyDigits(p.phone)}`} target="_blank" rel="noopener">{maskPhone(p.phone)}</a></p>
+        <p><span className="text-mute">Telefone:</span> {p.phone ? <a className="text-gold-light" href={`https://wa.me/55${onlyDigits(p.phone)}`} target="_blank" rel="noopener">{maskPhone(p.phone)}</a> : "—"}</p>
         <p><span className="text-mute">Cadastro:</span> {dateTime(p.created_at)}</p><p><span className="text-mute">Perfil:</span> {p.role}</p>
       </div>
       <p className="mb-2 mt-6 font-semibold">Participações</p>

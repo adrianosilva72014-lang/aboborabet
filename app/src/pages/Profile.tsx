@@ -43,6 +43,7 @@ export function ProfileHome() {
     ["/perfil/financeiro", "receipt", "Histórico financeiro e comprovantes"],
     ["/perfil/notificacoes", "bell", `Notificações${unread ? ` (${unread})` : ""}`],
     ["/perfil/atendimento", "chat", "Central de atendimento"],
+    ["/redefinir-senha", "settings", "Trocar senha"],
     ["/termos", "shield", "Termos de uso"],
     ["/privacidade", "shield", "Política de privacidade"],
   ];
@@ -69,16 +70,17 @@ export function ProfileData() {
   const toast = useToast();
   const [name, setName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(maskPhone(profile?.phone ?? ""));
+  const isAdminOnly = profile?.role === "admin" && !profile?.cpf;
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (profile) { setName(profile.full_name); setPhone(maskPhone(profile.phone)); } }, [profile?.id]);
+  useEffect(() => { if (profile) { setName(profile.full_name); setPhone(maskPhone(profile.phone ?? "")); } }, [profile?.id]);
   if (!profile) return <PageLoader />;
   const save = async (e: FormEvent) => {
     e.preventDefault(); setErr("");
     if (name.trim().split(/\s+/).length < 2) return setErr("Informe nome e sobrenome.");
-    if (onlyDigits(phone).length < 10) return setErr("Telefone inválido.");
+    if (!isAdminOnly && onlyDigits(phone).length < 10) return setErr("Telefone inválido.");
     setBusy(true);
-    const { error } = await supabase.from("profiles").update({ full_name: name.trim(), phone: onlyDigits(phone) }).eq("id", profile.id);
+    const { error } = await supabase.from("profiles").update({ full_name: name.trim(), phone: onlyDigits(phone) || null }).eq("id", profile.id);
     setBusy(false);
     if (error) setErr(errorMessage(error)); else { toast("Dados atualizados.", "ok"); refreshProfile(); }
   };
@@ -89,8 +91,8 @@ export function ProfileData() {
         <div><label className="label" htmlFor="pn">Nome completo</label><input id="pn" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><label className="label" htmlFor="pp">Telefone</label><input id="pp" className="input" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} inputMode="tel" /></div>
         <div className="grid grid-cols-2 gap-4 text-sm">
-          <div><p className="label">CPF</p><p>{hideCPF(profile.cpf)}</p></div>
-          <div><p className="label">Nascimento</p><p>{dateShort(profile.birth_date + "T12:00:00")}</p></div>
+          <div><p className="label">CPF</p><p>{profile.cpf ? hideCPF(profile.cpf) : "—"}</p></div>
+          <div><p className="label">Nascimento</p><p>{profile.birth_date ? dateShort(profile.birth_date + "T12:00:00") : "—"}</p></div>
           <div className="col-span-2"><p className="label">E-mail</p><p>{profile.email}</p></div>
         </div>
         <p className="text-xs text-mute">CPF, e-mail e data de nascimento só podem ser alterados pelo atendimento, para proteger sua conta.</p>
