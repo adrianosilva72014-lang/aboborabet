@@ -1,11 +1,11 @@
 {
-  "name": "rifa-premium",
+  "name": "fellinas-rifa",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && cp dist/index.html dist/404.html",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
@@ -25,5 +25,7 @@
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
