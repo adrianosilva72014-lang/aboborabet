@@ -10,7 +10,10 @@
 <title>Controle Pro · AboboraBet</title>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://yvjifylaubvhdouurrsz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 
 </head>
@@ -72,7 +75,7 @@ function fechar() { $("#dlg").close(); }
 
 // ---------- LOGIN ----------
 function telaLogin(msg) {
-  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro">
+  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro">
   <div class="card"><h2>Entrar no painel</h2>${msg ? `<p class="mut">${esc(msg)}</p>` : ""}
   <form id="fl"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
   <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" minlength="8" required>
@@ -87,7 +90,7 @@ async function iniciar() {
   if (!session) return telaLogin();
   if (!(await Seg.garantirLogin(sb, $("#app")))) return;
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
-  if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
+  if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
   if (canal) sb.removeChannel(canal);
   canal = sb.channel("painel").on("postgres_changes", { event: "INSERT", schema: "public", table: "mensagens" }, (p) => {
     if (aba === "conversas") { if (contatoAtual && p.new.contato_id === contatoAtual) carregarMsgs(); listarContatos(); }
@@ -98,7 +101,7 @@ async function sair() { await sb.auth.signOut(); me = null; telaLogin(); }
 
 const ABAS = [["inicio","Início"],["robo","Robô Ultra",1],["conversas","Conversas"],["transferencias","Transferências"],["pipeline","Pipeline"],["followups","Follow-ups"],["conhecimento","Conhecimento"],["melhorias","Melhorias",1],["prompts","Prompts",1],["relatorios","Relatórios"],["equipe","Equipe",1],["sistema","Sistema",1],["marketing","Marketing AI",1],["seguranca","Segurança"]];
 function moldura() {
-  $("#app").innerHTML = `<header class="topo"><div class="marca"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><span class="nome">${esc(me.nome || me.email)}<br></span><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
+  $("#app").innerHTML = `<header class="topo"><div class="marca"><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><span class="nome">${esc(me.nome || me.email)}<br></span><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
   <nav class="abas" id="abas">${ABAS.filter((a) => !a[2] || ger()).map(([k, t]) => `<button data-a="${k}" id="ab-${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
   $("#sair").onclick = (e) => { e.preventDefault(); sair(); };
   $("#abas").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.a === "marketing") { location.href = "marketing.html"; return; } ir(b.dataset.a); };
@@ -120,13 +123,13 @@ function ir(a) {
 
 // ---------- INÍCIO ----------
 async function inicio() {
-  const [cfg, rel, st] = await Promise.all([
+  const statusRobo = fetch(FN).then((r) => r.json()).catch(() => null); // não trava a tela: preenche depois
+  const [cfg, rel, nv] = await Promise.all([
     sb.from("config").select("valor").eq("chave", "robo_ativo").single(),
     sb.rpc("relatorio_desempenho", { dias: 1 }),
-    fetch(FN).then((r) => r.json()).catch(() => null),
+    Seg.nivel(sb),
   ]);
   const on = cfg.data?.valor === true, r = rel.data || {};
-  const cf = st?.configurado || {};
   const item = (ok, t) => `<span class="tag ${ok ? "o" : "e"}">${ok ? "✓" : "✗"} ${t}</span>`;
   $("#m").innerHTML = `
   <section class="card chave"><button class="sw ${on ? "on" : ""}" id="sw" aria-pressed="${on}" aria-label="Ligar ou desligar o funcionário virtual" ${ger() ? "" : "disabled"}></button>
@@ -136,12 +139,13 @@ async function inicio() {
    ${[["Conversas hoje", r.conversas_ativas], ["Mensagens recebidas", r.mensagens_recebidas], ["Respostas do robô", r.mensagens_robo], ["Novos contatos", r.contatos_novos], ["Pedindo humano", r.transferencias_abertas], ["Follow-ups pendentes", r.followups_pendentes], ["Melhorias p/ aprovar", r.sugestoes_pendentes], ["Erros abertos", r.erros_abertos]].map(([l, n]) => `<div class="card kpi"><div class="n">${esc(n ?? 0)}</div><div class="l">${l}</div></div>`).join("")}
   </section>
   <section class="card"><h3>Integrações</h3>
-   <div>${st ? item(st.online, "Robô online") + item(cf.whatsapp, "WhatsApp API") + item(cf.assinatura_meta, "Assinatura Meta") + item(cf.verify_token, "Token webhook") + item(cf.claude, "Claude API") + item(cf.painel_abobora777, "Painel abobora777") : item(false, "Robô inacessível")}</div>
+   <div id="integ"><span class="mut">Verificando…</span></div>
    <p class="mut">Itens em vermelho precisam de chaves nos Secrets do Supabase (Edge Functions → Secrets). Endereço do webhook para a Meta:<br><code>${FN}</code></p></section>`;
   if (ger()) $("#sw").onclick = async () => { if (await sensivel(on ? "Confirme para desligar o funcionário" : "Confirme para ligar o funcionário", () => sb.from("config").update({ valor: !on, atualizado_em: new Date().toISOString(), atualizado_por: me.id }).eq("chave", "robo_ativo").select())) aviso(!on ? "Funcionário ligado" : "Funcionário desligado"); inicio(); };
-  const nv = await Seg.nivel(sb);
   $("#m").insertAdjacentHTML("afterbegin", `${nv.nextLevel !== "aal2" ? `<div class="card" style="border-color:var(--lar)"><div class="linha"><strong>Ative o autenticador</strong><span class="mut">Proteja o painel com o código do Google Authenticator.</span><button class="mini" style="margin-left:auto" onclick="location.hash='seguranca'">Ativar</button></div></div>` : ""}
   ${ger() ? `<div class="grid"><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.hash='robo'"><strong style="font-size:18px">🤖 Robô Ultra Controle</strong><div class="mut">Peça tarefas em português e aprove as sensíveis com o código</div></button><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.href='marketing.html'"><strong style="font-size:18px">📣 Marketing AI</strong><div class="mut">Campanhas Meta e Google para o WhatsApp</div></button></div>` : ""}`);
+  statusRobo.then((st) => { const el = $("#integ"); if (!el) return; const cf = st?.configurado || {};
+    el.innerHTML = st ? item(st.online, "Robô online") + item(cf.whatsapp, "WhatsApp API") + item(cf.assinatura_meta, "Assinatura Meta") + item(cf.verify_token, "Token webhook") + item(cf.claude, "Claude API") + item(cf.painel_abobora777, "Painel abobora777") : item(false, "Robô inacessível"); });
 }
 
 // ---------- CONVERSAS ----------

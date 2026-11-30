@@ -7,7 +7,10 @@
 <title>Marketing AI · AboboraBet</title>
 <link rel="icon" href="logo.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://yvjifylaubvhdouurrsz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
 .prev{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
@@ -85,7 +88,7 @@ async function iniciar() {
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
   if (!me || !["gerente", "admin"].includes(me.papel)) { $("#app").innerHTML = `<div class="login"><div class="card"><h2>Acesso restrito</h2><p>O Marketing AI é só para gerente ou administrador.</p><a href="index.html">Voltar ao painel</a></div></div>`; return; }
   const ABAS = [["painel", "Painel"], ["robo", "Robô"], ["campanhas", "Campanhas"], ["criativos", "Criativos"], ["inteligencia", "Inteligência"], ["conexoes", "Conexões"], ["conformidade", "Conformidade"]];
-  $("#app").innerHTML = `<header class="topo"><div class="marca"><a href="index.html" aria-label="Voltar ao painel"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"></a><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><strong style="color:var(--lar)">Marketing AI</strong><br><a href="index.html">← painel</a></div></div></header>
+  $("#app").innerHTML = `<header class="topo"><div class="marca"><a href="index.html" aria-label="Voltar ao painel"><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"></a><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><strong style="color:var(--lar)">Marketing AI</strong><br><a href="index.html">← painel</a></div></div></header>
   <nav class="abas" id="abas">${ABAS.map(([k, t]) => `<button data-a="${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
   $("#abas").onclick = (e) => { const b = e.target.closest("button"); if (b) ir(b.dataset.a); };
   ir(location.hash.slice(1) || "painel");
