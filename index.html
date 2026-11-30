@@ -2,86 +2,131 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <title>Controle Pro · AboboraBet</title>
 <link rel="icon" href="logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: painel de operação de uma casa de apostas — direto, noturno, confiante
-   IDEA: a mesa de controle do "funcionário" abóbora: um grande interruptor liga/desliga no centro
-   PICTURE: o interruptor do funcionário com o estado ao vivo, logo da marca acima
-   COLOUR and TYPE: preto quente, laranja abóbora, dourado da coroa, azul Ultra para sistema; Baloo 2 + Inter
-   LAYOUT: barra de abas rolável no topo, conteúdo em cartões, conversa em duas colunas no desktop */
-:root{--bg:#0f0c0a;--bg2:#17120e;--card:#1e1813;--line:#33281f;--ink:#f6efe7;--mut:#b9a998;--lar:#ff7a1a;--our:#e8b84a;--azul:#2f7bff;--ok:#3ccf7a;--err:#ff5a5a;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
-h2{font-size:24px}h3{font-size:18px}
-a{color:var(--our)}
+/* VOICE: app de operação premium, calmo e fluido como um app nativo de iPhone
+   IDEA: vidro fosco (glassmorphism) sobre fundo puro — preto à noite, branco de dia
+   PICTURE: o interruptor do funcionário em vidro, grande, com brilho laranja quando ligado
+   COLOUR and TYPE: fundo preto/branco, laranja abóbora como acento, dourado da coroa nos números; SF/Inter + Baloo 2
+   LAYOUT: barra de abas em vidro (fixa embaixo no celular), cartões de vidro, folhas que sobem de baixo */
+:root{
+  --bg:#000;--ink:#f5f5f7;--mut:#a1a1a6;
+  --glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--borda:rgba(255,255,255,.14);--brilho:rgba(255,255,255,.18);
+  --sombra:0 10px 40px rgba(0,0,0,.55);--campo:rgba(255,255,255,.06);
+  --lar:#ff7a1a;--lar2:#ff5e00;--our:#f2c35b;--azul:#4c8dff;--ok:#32d74b;--err:#ff453a;
+  --b-cli:rgba(255,255,255,.09);--b-robo:linear-gradient(135deg,#ff8a2a,#ff5e00);--b-robo-ink:#fff;--b-hum:linear-gradient(135deg,#3b82ff,#2563eb);
+  --blob1:rgba(255,122,26,.20);--blob2:rgba(242,195,91,.10);--blob3:rgba(76,141,255,.10);
+  color-scheme:dark}
+:root[data-theme=light]{
+  --bg:#fff;--ink:#111114;--mut:#6e6e73;
+  --glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.75);--borda:rgba(0,0,0,.08);--brilho:rgba(255,255,255,.9);
+  --sombra:0 10px 40px rgba(0,0,0,.08);--campo:rgba(0,0,0,.04);
+  --our:#c7860b;--ok:#1fa83c;--err:#e5322b;
+  --b-cli:rgba(0,0,0,.05);
+  --blob1:rgba(255,122,26,.16);--blob2:rgba(242,195,91,.16);--blob3:rgba(76,141,255,.10);
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(40vmax 40vmax at 0% 0%,var(--blob1),transparent 70%),radial-gradient(35vmax 35vmax at 100% 30%,var(--blob2),transparent 70%),radial-gradient(40vmax 40vmax at 30% 100%,var(--blob3),transparent 70%),var(--bg);
+  background-attachment:fixed;transition:background-color .4s,color .4s}
+h1,h2,h3{font-family:"Baloo 2",-apple-system,Inter,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:clamp(22px,4vw,28px)}h3{font-size:18px}
+a{color:var(--lar)}
+code{overflow-wrap:anywhere;font-size:13px}
+.vidro,.card,.topo,.abas,dialog,.aviso{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--borda);box-shadow:var(--sombra),inset 0 1px 0 var(--brilho)}
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
-button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--lar);color:#1a0d02;font-weight:700}
-button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.mini{min-height:34px;padding:6px 10px;font-size:14px}
-button.perigo{background:var(--err);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--our);outline-offset:2px}
-input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:600;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--lar),var(--lar2));
+  box-shadow:0 6px 18px rgba(255,94,0,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .3s}
+button:active{transform:scale(.96)}
+button.sec,.abas button,button.icone{color:var(--ink);background:var(--glass2);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--borda);box-shadow:inset 0 1px 0 var(--brilho),0 2px 10px rgba(0,0,0,.06)}
+button.mini{min-height:36px;padding:6px 14px;font-size:14px}
+button.perigo{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),var(--err)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.icone{width:44px;height:44px;padding:0;display:inline-grid;place-items:center}
+button.icone svg{width:22px;height:22px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lar);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--campo);border:1px solid var(--borda);border-radius:14px;padding:11px 14px;min-height:46px;transition:border-color .2s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--lar);background:var(--glass2)}
 textarea{min-height:110px;resize:vertical}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-.topo{position:sticky;top:0;z-index:5;background:linear-gradient(#0f0c0aee,#0f0c0add);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.marca{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px)}
-.marca img{height:44px;background:#fff;border-radius:10px;padding:3px 8px}
-.marca .eu{margin-left:auto;font-size:13px;color:var(--mut);text-align:right}
-.abas{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,14px) 10px;scrollbar-width:none}
-.abas button{flex:none;background:transparent;color:var(--mut);border:1px solid var(--line);min-height:38px;padding:6px 14px;font-weight:600}
-.abas button.on{background:var(--lar);color:#1a0d02;border-color:var(--lar)}
-.abas .badge{background:var(--err);color:#fff;border-radius:99px;padding:0 6px;font-size:12px;margin-left:4px}
-main{padding:18px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
-.kpi .n{font:800 30px/1 "Baloo 2",sans-serif;color:var(--our)}
-.kpi .l{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+/* topo e abas */
+.topo{position:sticky;top:0;z-index:5;border-width:0 0 1px;border-radius:0;box-shadow:none}
+.marca{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);padding-top:max(10px,env(safe-area-inset-top))}
+.marca img{height:42px;background:#fff;border-radius:14px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.marca .eu{margin-left:auto;font-size:13px;color:var(--mut);text-align:right;line-height:1.3}
+.abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px auto 0;padding:5px;border-radius:999px;width:max-content;max-width:calc(100% - 2*max(4vw,14px));position:sticky;top:76px;z-index:4}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:none;min-height:38px;padding:6px 15px;font-size:14px;border-color:transparent;background:transparent;box-shadow:none}
+.abas button.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--lar),var(--lar2));box-shadow:0 4px 14px rgba(255,94,0,.35)}
+.abas .badge{background:var(--err);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:5px}
+@media(max-width:700px){
+  .abas{position:fixed;z-index:6;top:auto;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));align-items:center;margin:0;max-width:none;width:auto}
+  main{padding-bottom:110px!important}
+}
+main{padding:20px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
+.entra{animation:entra .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{border-radius:24px;padding:18px;margin-bottom:14px}
+.grid{display:grid;gap:12px;margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.grid .card{margin:0}
+.kpi .n{font:800 32px/1 "Baloo 2",sans-serif;color:var(--our)}
+.kpi .l{color:var(--mut);font-size:13px;margin-top:4px}
 .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mut{color:var(--mut);font-size:13px}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
-.tag.l{border-color:var(--lar);color:var(--lar)}.tag.o{border-color:var(--ok);color:var(--ok)}.tag.e{border-color:var(--err);color:var(--err)}.tag.a{border-color:var(--azul);color:#8fb6ff}
-/* interruptor do funcionário */
-.chave{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:radial-gradient(circle at 15% 50%,#ff7a1a22,transparent 60%),var(--card)}
-.sw{position:relative;width:132px;height:72px;border-radius:99px;background:#2a221b;border:2px solid var(--line);transition:background .25s}
-.sw::after{content:"";position:absolute;top:6px;left:6px;width:56px;height:56px;border-radius:50%;background:#5c4f44;box-shadow:0 4px 12px #0008;transition:transform .25s,background .25s}
-.sw.on{background:linear-gradient(90deg,#ff7a1a,#e8b84a)}
-.sw.on::after{transform:translateX(60px);background:#fff}
+.tag{display:inline-block;border:1px solid var(--borda);background:var(--campo);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
+.tag.l{border-color:transparent;background:rgba(255,122,26,.16);color:var(--lar)}.tag.o{border-color:transparent;background:rgba(50,215,75,.15);color:var(--ok)}.tag.e{border-color:transparent;background:rgba(255,69,58,.14);color:var(--err)}.tag.a{border-color:transparent;background:rgba(76,141,255,.16);color:var(--azul)}
+/* interruptor do funcionário (estilo iOS) */
+.chave{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.sw{position:relative;width:110px;height:64px;padding:0;border-radius:99px;background:var(--campo);border:1px solid var(--borda);box-shadow:inset 0 2px 6px rgba(0,0,0,.15);transition:background .35s}
+.sw::after{content:"";position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:linear-gradient(180deg,var(--lar),var(--lar2));box-shadow:0 0 30px rgba(255,122,26,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.sw.on::after{transform:translateX(46px)}
+.sw:active{transform:none}
 .sw:disabled{opacity:.6}
-.chave .st{font:800 clamp(20px,5.5vw,26px)/1.05 "Baloo 2",sans-serif;overflow-wrap:anywhere}
-@media(max-width:600px){.sw{width:96px;height:54px}.sw::after{width:40px;height:40px}.sw.on::after{transform:translateX(42px)}.chave{gap:12px}}
-@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+.chave .st{font:800 clamp(20px,5.5vw,28px)/1.05 "Baloo 2",sans-serif;overflow-wrap:anywhere}
+@media(max-width:600px){.sw{width:86px;height:52px}.sw::after{width:42px;height:42px}.sw.on::after{transform:translateX(34px)}.chave{gap:12px}}
 /* conversas */
 .conv{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px}
-@media(max-width:820px){.conv{grid-template-columns:1fr}.conv.aberta .lista{display:none}.conv:not(.aberta) .chat{display:none}}
-.lista .item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
-.lista .item:hover,.lista .item.on{background:#2a2119}
-.msgs{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;padding:6px 2px}
-.b{max-width:82%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.b.cliente{background:#2a2119;align-self:flex-start;border-bottom-left-radius:4px}
-.b.robo{background:#3a2210;align-self:flex-end;border-bottom-right-radius:4px}
-.b.humano{background:#14264a;align-self:flex-end;border-bottom-right-radius:4px}
-.b .meta{display:block;font-size:11px;color:var(--mut);margin-top:3px}
-.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
-.kan .col{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
-.kan .op{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
-.barra{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:var(--lar)}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-size:13px;font-weight:600}
-code{overflow-wrap:anywhere;font-size:13px}
-.grid{margin-bottom:14px}.grid .card{margin:0}
-#volta{display:none}@media(max-width:820px){#volta{display:inline-flex}}
-pre{white-space:pre-wrap;background:var(--bg2);padding:10px;border-radius:10px;max-height:320px;overflow:auto;font-size:13px}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(560px,94vw);padding:18px}
-dialog::backdrop{background:#000a}
-.aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--our);border-radius:12px;padding:10px 16px;z-index:20;max-width:92vw;display:none}
-.login{max-width:420px;margin:8vh auto;padding:0 16px}
-.login img{width:100%;background:#fff;border-radius:16px;padding:10px;margin-bottom:18px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}.marca img{height:36px}}
+#volta{display:none}
+@media(max-width:820px){.conv{grid-template-columns:1fr}.conv.aberta .lista{display:none}.conv:not(.aberta) .chat{display:none}#volta{display:inline-flex}}
+.lista .item{padding:11px 12px;cursor:pointer;border-radius:16px;transition:background .2s}
+.lista .item+.item{margin-top:2px}
+.lista .item:hover,.lista .item.on{background:var(--glass2)}
+.msgs{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow-y:auto;padding:6px 2px}
+.b{max-width:80%;padding:9px 14px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;animation:entra .25s ease}
+.b.cliente{background:var(--b-cli);align-self:flex-start;border-bottom-left-radius:6px}
+.b.robo{background:var(--b-robo);color:var(--b-robo-ink);align-self:flex-end;border-bottom-right-radius:6px}
+.b.humano{background:var(--b-hum);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.b .meta{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.kan .col{scroll-snap-align:start;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--borda);border-radius:22px;padding:12px;min-height:120px}
+.kan .op{background:var(--glass2);border:1px solid var(--borda);border-radius:16px;padding:10px;margin-top:8px}
+.barra{height:10px;background:var(--campo);border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--lar),var(--our))}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--borda);text-align:left;vertical-align:top}th{color:var(--mut);font-size:13px;font-weight:600}
+pre{white-space:pre-wrap;background:var(--campo);padding:12px;border-radius:14px;max-height:320px;overflow:auto;font-size:13px}
+/* folhas (dialog) estilo iOS */
+dialog{color:var(--ink);border-radius:28px;width:min(560px,94vw);padding:20px;background:var(--glass2)}
+dialog[open]{animation:sobe .35s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@keyframes sobe{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:600px){dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:28px 28px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom));max-height:88vh}}
+.aviso{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);border-radius:999px;padding:10px 18px;z-index:20;max-width:92vw;display:none;font-weight:500;animation:entra .3s ease}
+.login{max-width:420px;margin:7vh auto;padding:0 16px}
+.login .tema{display:flex;justify-content:flex-end;margin-bottom:10px}
+.login img{width:100%;background:#fff;border-radius:24px;padding:12px;margin-bottom:16px;box-shadow:var(--sombra)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--borda)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}.marca img{height:36px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 <div id="app"></div>
@@ -112,12 +157,25 @@ async function fn(rota, body) {
   if (!r.ok) throw new Error(j.erro || "Erro " + r.status);
   return j;
 }
+const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const temaAtual = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+const botaoTema = () => `<button class="icone btema" aria-label="${temaAtual() === "light" ? "Mudar para tema noite" : "Mudar para tema dia"}" title="Dia / noite">${temaAtual() === "light" ? LUA : SOL}</button>`;
+function trocarTema() {
+  const novo = temaAtual() === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = novo;
+  try { localStorage.setItem("tema", novo); } catch (e) {}
+  document.querySelector('meta[name=theme-color]').content = novo === "light" ? "#ffffff" : "#000000";
+  document.querySelectorAll(".btema").forEach((b) => { b.outerHTML = botaoTema(); });
+}
+document.addEventListener("click", (e) => { if (e.target.closest(".btema")) trocarTema(); });
+document.querySelector('meta[name=theme-color]').content = temaAtual() === "light" ? "#ffffff" : "#000000";
 function abrir(html) { $("#dlgc").innerHTML = html; $("#dlg").showModal(); }
 function fechar() { $("#dlg").close(); }
 
 // ---------- LOGIN ----------
 function telaLogin(msg) {
-  $("#app").innerHTML = `<div class="login"><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro">
+  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro">
   <div class="card"><h2>Entrar no painel</h2>${msg ? `<p class="mut">${esc(msg)}</p>` : ""}
   <form id="fl"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
   <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" minlength="8" required>
@@ -142,8 +200,8 @@ async function sair() { await sb.auth.signOut(); me = null; telaLogin(); }
 
 const ABAS = [["inicio","Início"],["conversas","Conversas"],["transferencias","Transferências"],["pipeline","Pipeline"],["followups","Follow-ups"],["conhecimento","Conhecimento"],["melhorias","Melhorias",1],["prompts","Prompts",1],["relatorios","Relatórios"],["equipe","Equipe",1],["sistema","Sistema",1]];
 function moldura() {
-  $("#app").innerHTML = `<header class="topo"><div class="marca"><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><div class="eu">${esc(me.nome || me.email)}<br><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div>
-  <nav class="abas" id="abas">${ABAS.filter((a) => !a[2] || ger()).map(([k, t]) => `<button data-a="${k}" id="ab-${k}">${t}</button>`).join("")}</nav></header><main id="m"></main>`;
+  $("#app").innerHTML = `<header class="topo"><div class="marca"><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0">${esc(me.nome || me.email)}<br><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
+  <nav class="abas" id="abas">${ABAS.filter((a) => !a[2] || ger()).map(([k, t]) => `<button data-a="${k}" id="ab-${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
   $("#sair").onclick = (e) => { e.preventDefault(); sair(); };
   $("#abas").onclick = (e) => { const b = e.target.closest("button"); if (b) ir(b.dataset.a); };
   contarPend();
@@ -156,7 +214,8 @@ function ir(a) {
   if (!ABAS.some((x) => x[0] === a && (!x[2] || ger()))) a = "inicio";
   aba = a; location.hash = a;
   document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("on", b.dataset.a === a));
-  $("#m").innerHTML = `<p class="mut">Carregando…</p>`;
+  const mm = $("#m"); mm.classList.remove("entra"); void mm.offsetWidth; mm.classList.add("entra");
+  mm.innerHTML = `<p class="mut">Carregando…</p>`;
   ({ inicio, conversas, transferencias, pipeline, followups, conhecimento, melhorias, prompts, relatorios, equipe, sistema })[a]().catch((e) => { $("#m").innerHTML = `<div class="card"><h3>Erro</h3><p>${esc(e.message)}</p></div>`; });
 }
 
