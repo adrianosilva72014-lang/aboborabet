@@ -19,6 +19,7 @@
 <dialog id="dlg"><div id="dlgc"></div></dialog>
 <div class="aviso" id="aviso"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="seguranca.js"></script>
 <script>
 {
 const SB_URL = "https://yvjifylaubvhdouurrsz.supabase.co";
@@ -56,6 +57,16 @@ function trocarTema() {
 }
 document.addEventListener("click", (e) => { if (e.target.closest(".btema")) trocarTema(); });
 document.querySelector('meta[name=theme-color]').content = temaAtual() === "light" ? "#ffffff" : "#000000";
+async function sensivel(motivo, consulta) {
+  const r = await Seg.comCodigo(sb, motivo, async () => {
+    const res = await consulta();
+    if (res.error) { if (/c[oó]digo|aal2/i.test(res.error.message)) return { negado: true }; aviso(res.error.message, true); return { erro: true }; }
+    if (Array.isArray(res.data) && res.data.length === 0) return { negado: true };
+    return { ok: true, data: res.data };
+  });
+  if (r?.negado) aviso("Não autorizado: confirme com o código do autenticador", true);
+  return !!r?.ok;
+}
 function abrir(html) { $("#dlgc").innerHTML = html; $("#dlg").showModal(); }
 function fechar() { $("#dlg").close(); }
 
@@ -74,6 +85,7 @@ function telaLogin(msg) {
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return telaLogin();
+  if (!(await Seg.garantirLogin(sb, $("#app")))) return;
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
   if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
   if (canal) sb.removeChannel(canal);
@@ -84,7 +96,7 @@ async function iniciar() {
 }
 async function sair() { await sb.auth.signOut(); me = null; telaLogin(); }
 
-const ABAS = [["inicio","Início"],["conversas","Conversas"],["transferencias","Transferências"],["pipeline","Pipeline"],["followups","Follow-ups"],["conhecimento","Conhecimento"],["melhorias","Melhorias",1],["prompts","Prompts",1],["relatorios","Relatórios"],["equipe","Equipe",1],["sistema","Sistema",1],["marketing","Marketing AI",1]];
+const ABAS = [["inicio","Início"],["robo","Robô Ultra",1],["conversas","Conversas"],["transferencias","Transferências"],["pipeline","Pipeline"],["followups","Follow-ups"],["conhecimento","Conhecimento"],["melhorias","Melhorias",1],["prompts","Prompts",1],["relatorios","Relatórios"],["equipe","Equipe",1],["sistema","Sistema",1],["marketing","Marketing AI",1],["seguranca","Segurança"]];
 function moldura() {
   $("#app").innerHTML = `<header class="topo"><div class="marca"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><span class="nome">${esc(me.nome || me.email)}<br></span><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
   <nav class="abas" id="abas">${ABAS.filter((a) => !a[2] || ger()).map(([k, t]) => `<button data-a="${k}" id="ab-${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
@@ -103,7 +115,7 @@ function ir(a) {
   document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("on", b.dataset.a === a));
   const mm = $("#m"); mm.classList.remove("entra"); void mm.offsetWidth; mm.classList.add("entra");
   mm.innerHTML = `<p class="mut">Carregando…</p>`;
-  ({ inicio, conversas, transferencias, pipeline, followups, conhecimento, melhorias, prompts, relatorios, equipe, sistema })[a]().catch((e) => { $("#m").innerHTML = `<div class="card"><h3>Erro</h3><p>${esc(e.message)}</p></div>`; });
+  ({ inicio, robo, conversas, transferencias, pipeline, followups, conhecimento, melhorias, prompts, relatorios, equipe, sistema, seguranca })[a]().catch((e) => { $("#m").innerHTML = `<div class="card"><h3>Erro</h3><p>${esc(e.message)}</p></div>`; });
 }
 
 // ---------- INÍCIO ----------
@@ -126,7 +138,10 @@ async function inicio() {
   <section class="card"><h3>Integrações</h3>
    <div>${st ? item(st.online, "Robô online") + item(cf.whatsapp, "WhatsApp API") + item(cf.assinatura_meta, "Assinatura Meta") + item(cf.verify_token, "Token webhook") + item(cf.claude, "Claude API") + item(cf.painel_abobora777, "Painel abobora777") : item(false, "Robô inacessível")}</div>
    <p class="mut">Itens em vermelho precisam de chaves nos Secrets do Supabase (Edge Functions → Secrets). Endereço do webhook para a Meta:<br><code>${FN}</code></p></section>`;
-  if (ger()) $("#sw").onclick = async () => { chk(await sb.from("config").update({ valor: !on, atualizado_em: new Date().toISOString(), atualizado_por: me.id }).eq("chave", "robo_ativo")); aviso(!on ? "Funcionário ligado" : "Funcionário desligado"); inicio(); };
+  if (ger()) $("#sw").onclick = async () => { if (await sensivel(on ? "Confirme para desligar o funcionário" : "Confirme para ligar o funcionário", () => sb.from("config").update({ valor: !on, atualizado_em: new Date().toISOString(), atualizado_por: me.id }).eq("chave", "robo_ativo").select())) aviso(!on ? "Funcionário ligado" : "Funcionário desligado"); inicio(); };
+  const nv = await Seg.nivel(sb);
+  $("#m").insertAdjacentHTML("afterbegin", `${nv.nextLevel !== "aal2" ? `<div class="card" style="border-color:var(--lar)"><div class="linha"><strong>Ative o autenticador</strong><span class="mut">Proteja o painel com o código do Google Authenticator.</span><button class="mini" style="margin-left:auto" onclick="location.hash='seguranca'">Ativar</button></div></div>` : ""}
+  ${ger() ? `<div class="grid"><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.hash='robo'"><strong style="font-size:18px">🤖 Robô Ultra Controle</strong><div class="mut">Peça tarefas em português e aprove as sensíveis com o código</div></button><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.href='marketing.html'"><strong style="font-size:18px">📣 Marketing AI</strong><div class="mut">Campanhas Meta e Google para o WhatsApp</div></button></div>` : ""}`);
 }
 
 // ---------- CONVERSAS ----------
@@ -280,20 +295,22 @@ async function melhorias() {
 }
 
 // ---------- PROMPTS VERSIONADOS ----------
+let promptNome = "atendente";
 async function prompts() {
-  const ps = chk(await sb.from("prompts").select("*").eq("nome", "atendente").order("versao", { ascending: false }));
+  const ps = chk(await sb.from("prompts").select("*").eq("nome", promptNome).order("versao", { ascending: false }));
   const pub = ps.find((p) => p.status === "publicado"), rasc = ps.filter((p) => p.status === "rascunho");
-  $("#m").innerHTML = `<h2>Prompt do funcionário</h2><p class="mut">As <b>regras fixas</b> de segurança (maioridade, jogo responsável, sem promessa de ganho, sigilo) ficam no código e valem acima de qualquer versão daqui.</p>
+  $("#m").innerHTML = `<div class="linha"><h2 style="margin:0">Instruções</h2><select id="selp" style="width:auto" aria-label="Qual robô"><option value="atendente" ${promptNome === "atendente" ? "selected" : ""}>Atendente do WhatsApp</option><option value="assistente" ${promptNome === "assistente" ? "selected" : ""}>Robô Ultra Controle</option></select></div><p class="mut">As <b>regras fixas</b> de segurança (maioridade, jogo responsável, sem promessa de ganho, sigilo) ficam no código e valem acima de qualquer versão daqui.</p>
   <div class="card"><div class="linha"><h3 style="margin:0">Versão publicada: v${esc(pub?.versao ?? "-")}</h3><span class="mut">${dt(pub?.publicado_em)}</span><button class="mini" id="bnv">Nova versão a partir desta</button></div><pre>${esc(pub?.conteudo)}</pre></div>
   ${rasc.map((r) => `<div class="card"><div class="linha"><h3 style="margin:0">Rascunho v${r.versao}</h3><span class="mut">${esc(r.notas)}</span></div><textarea id="pt-${esc(r.id)}" style="min-height:260px">${esc(r.conteudo)}</textarea><label>Notas da versão</label><input id="pn-${esc(r.id)}" value="${esc(r.notas)}">
    <div class="linha" style="margin-top:8px"><button class="mini sec" data-salvar="${esc(r.id)}">Salvar rascunho</button><button class="mini" data-pub="${esc(r.id)}">Publicar esta versão</button></div></div>`).join("")}
   <h3>Histórico</h3><div class="card"><table><tbody>${ps.map((p) => `<tr><td>v${p.versao}</td><td><span class="tag ${p.status === "publicado" ? "o" : p.status === "rascunho" ? "a" : ""}">${esc(p.status)}</span></td><td class="mut">${esc(p.notas)}</td><td class="mut">${dt(p.publicado_em || p.criado_em)}</td></tr>`).join("")}</tbody></table></div>`;
-  $("#bnv").onclick = async () => { chk(await sb.from("prompts").insert({ nome: "atendente", versao: (ps[0]?.versao || 0) + 1, conteudo: pub?.conteudo || "", notas: "Nova versão", criado_por: me.id })); prompts(); };
+  $("#selp").onchange = (e) => { promptNome = e.target.value; prompts(); };
+  $("#bnv").onclick = async () => { chk(await sb.from("prompts").insert({ nome: promptNome, versao: (ps[0]?.versao || 0) + 1, conteudo: pub?.conteudo || "", notas: "Nova versão", criado_por: me.id })); prompts(); };
   $("#m").onclick = async (e) => {
     const s = e.target.closest("[data-salvar]"), p = e.target.closest("[data-pub]");
     const id = s?.dataset.salvar || p?.dataset.pub; if (!id) return;
     chk(await sb.from("prompts").update({ conteudo: $("#pt-" + id).value, notas: $("#pn-" + id).value }).eq("id", id));
-    if (p) { chk(await sb.rpc("publicar_prompt", { p_id: id })); aviso("Nova versão publicada — o robô já usa na próxima mensagem"); } else aviso("Rascunho salvo");
+    if (p) { if (await sensivel("Confirme para publicar a nova versão", async () => { const r = await sb.rpc("publicar_prompt", { p_id: id }); return r.error ? r : { data: [1] }; })) aviso("Nova versão publicada — o robô já usa na próxima mensagem"); } else aviso("Rascunho salvo");
     prompts();
   };
 }
@@ -313,7 +330,7 @@ async function equipe() {
   const eq = chk(await sb.from("equipe").select("*").order("criado_em"));
   $("#m").innerHTML = `<h2>Equipe e permissões</h2><p class="mut"><b>Atendente</b>: conversas, CRM, follow-ups. <b>Gerente</b>: + ligar/desligar, conhecimento, prompts, melhorias, sistema. <b>Admin</b>: + equipe. O WhatsApp cadastrado aqui conversa com o robô em <b>modo gerente</b> (consulta o painel abobora777, relatórios e pendências).</p>
   <div class="card"><table class="stack"><thead><tr><th>Pessoa</th><th>Papel</th><th>WhatsApp (só números, com DDI)</th><th></th></tr></thead><tbody>${eq.map((p) => `<tr><td>${esc(p.nome)}<div class="mut">${esc(p.email)}</div></td><td>${me.papel === "admin" && p.id !== me.id ? `<select id="pp-${esc(p.id)}">${["pendente", "atendente", "gerente", "admin"].map((x) => `<option ${x === p.papel ? "selected" : ""}>${x}</option>`).join("")}</select>` : `<span class="tag l">${esc(p.papel)}</span>`}</td><td>${me.papel === "admin" ? `<input id="pw-${esc(p.id)}" value="${esc(p.whatsapp)}" inputmode="numeric" placeholder="5511999999999">` : esc(p.whatsapp)}</td><td>${me.papel === "admin" ? `<button class="mini" data-sv="${esc(p.id)}">Salvar</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
-  $("#m").onclick = async (e) => { const b = e.target.closest("[data-sv]"); if (!b) return; const id = b.dataset.sv, d = { whatsapp: $("#pw-" + id).value.replace(/\D/g, "") || null }; if ($("#pp-" + id)) d.papel = $("#pp-" + id).value; chk(await sb.from("equipe").update(d).eq("id", id)); aviso("Salvo"); };
+  $("#m").onclick = async (e) => { const b = e.target.closest("[data-sv]"); if (!b) return; const id = b.dataset.sv, d = { whatsapp: $("#pw-" + id).value.replace(/\D/g, "") || null }; if ($("#pp-" + id)) d.papel = $("#pp-" + id).value; if (await sensivel("Confirme para alterar a equipe", () => sb.from("equipe").update(d).eq("id", id).select())) aviso("Salvo"); };
 }
 
 // ---------- SISTEMA ----------
@@ -325,10 +342,52 @@ async function sistema() {
   <div class="card"><h3>Conexão com o painel abobora777</h3><p class="mut">O robô entra no painel com o usuário configurado nos Secrets (ABOBORA_EMAIL / ABOBORA_SENHA) e lê a página. Use um usuário só de leitura, se o painel permitir.</p><div class="linha"><input id="cam" value="/admin-dash" style="flex:1" aria-label="Caminho"><button id="bpainel">Testar leitura</button></div><pre id="rpainel" hidden></pre></div>
   <div class="card"><h3>Erros abertos (${erros.length})</h3>${erros.map((x) => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><span class="tag e">${esc(x.origem)}</span> ${esc(x.mensagem)} <span class="mut">${dt(x.criado_em)}</span> <button class="mini sec" data-er="${x.id}">Resolvido</button></div>`).join("") || `<p class="mut">Nenhum erro. ✓</p>`}</div>
   <div class="card"><h3>Registro de ações</h3><table class="stack"><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th></tr></thead><tbody>${logs.map((l) => `<tr><td>${dt(l.criado_em)}</td><td>${esc(l.ator.length > 20 ? l.ator.slice(0, 8) + "…" : l.ator)}</td><td>${esc(l.acao)}</td></tr>`).join("")}</tbody></table></div>`;
-  $("#blnk").onclick = async () => { chk(await sb.from("config").update({ valor: $("#lnk").value.trim(), atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("chave", "link_plataforma")); aviso("Link salvo"); };
+  $("#blnk").onclick = async () => { if (await sensivel("Confirme para alterar o link", () => sb.from("config").update({ valor: $("#lnk").value.trim(), atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("chave", "link_plataforma").select())) aviso("Link salvo"); };
   $("#bpainel").onclick = async () => { const p = $("#rpainel"); p.hidden = false; p.textContent = "Entrando no painel…"; try { const r = await fn("/painel-abobora", { caminho: $("#cam").value }); p.textContent = r.ok ? `✓ ${r.titulo}\n${r.aviso || ""}\n\nPáginas encontradas:\n${(r.paginas || []).map((x) => x.titulo + " → " + x.caminho).join("\n")}\n\n${r.texto}` : "✗ " + r.erro; } catch (e) { p.textContent = "✗ " + e.message; } };
   $("#m").onclick = async (e) => { const b = e.target.closest("[data-er]"); if (b) { chk(await sb.from("erros").update({ resolvido: true }).eq("id", b.dataset.er)); sistema(); } };
 }
+
+// ---------- ROBÔ ULTRA CONTROLE ----------
+const ROTULO_ACAO = { ligar_robo: "Ligar o robô do WhatsApp", desligar_robo: "Desligar o robô do WhatsApp", aprovar_campanha: "Aprovar campanha", publicar_campanha: "Publicar campanha", pausar_campanha: "Pausar campanha", ativar_campanha: "Ativar campanha", enviar_whatsapp: "Enviar mensagem no WhatsApp" };
+async function mkt(rota, body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SB_URL + "/functions/v1/marketing-ai" + rota, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify(body ?? {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.erro || "Erro " + r.status); e.precisaCodigo = !!j.precisa_codigo; throw e; }
+  return j;
+}
+async function robo() {
+  const [h, t] = await Promise.all([sb.from("assistente_chat").select("papel,conteudo,acoes").eq("equipe_id", me.id).order("id", { ascending: false }).limit(40), sb.from("tarefas").select("*").order("criado_em", { ascending: false }).limit(30)]);
+  const hist = chk(h).reverse(), tarefas = chk(t), pend = tarefas.filter((x) => x.status === "pendente");
+  const bol = (m) => `<div class="b ${m.papel === "user" ? "humano" : "cliente"}">${esc(m.conteudo)}${(m.acoes || []).length ? `<span class="meta">${m.acoes.map((a) => `<span class="tag ${a.ok ? "o" : "e"}">${esc(a.ferramenta)}</span>`).join("")}</span>` : ""}</div>`;
+  const SUG = ["Me dê o resumo da operação de hoje", "Quem está esperando atendimento humano?", "Crie uma campanha no Instagram para o fim de semana levando para o WhatsApp", "Leia a taxa de pagamento no painel abobora777", "Desligue o robô do WhatsApp"];
+  $("#m").innerHTML = `${pend.length ? `<div class="card" style="border-color:var(--lar)"><h3>Aguardando sua aprovação (${pend.length})</h3>${pend.map((x) => `<div class="linha" style="border-bottom:1px solid var(--borda);padding:8px 0"><div style="flex:1;min-width:200px"><strong>${esc(ROTULO_ACAO[x.acao] || x.acao)}</strong><div class="mut">${esc(x.descricao)} · ${dt(x.criado_em)}</div></div><button class="mini" data-apr="${esc(x.id)}">Aprovar com código</button><button class="mini sec" data-rec="${esc(x.id)}">Recusar</button></div>`).join("")}</div>` : ""}
+  <div class="card"><div class="linha"><h3 style="margin:0">🤖 Robô Ultra Controle</h3><span class="mut">executa tarefas da operação; ações sensíveis pedem o seu código</span></div>
+  <div class="msgs" id="rchat" style="margin-top:10px;max-height:52vh">${hist.map(bol).join("") || `<p class="mut">Peça em português. Ex.: "resumo de hoje", "quem está esperando atendimento?", "crie uma campanha para o fim de semana".</p>`}</div>
+  <div class="linha" style="overflow-x:auto;flex-wrap:nowrap;margin-top:10px">${SUG.map((s) => `<button class="sec mini" style="flex:none" data-s="${esc(s)}">${esc(s.length > 40 ? s.slice(0, 38) + "…" : s)}</button>`).join("")}</div>
+  <form id="frobo" class="linha" style="margin-top:8px"><textarea id="rmsg" style="min-height:56px;flex:1" placeholder="Dê uma ordem ao robô…" aria-label="Ordem para o robô"></textarea><button id="renv">Enviar</button></form></div>
+  <div class="card"><h3>Últimas tarefas</h3>${tarefas.filter((x) => x.status !== "pendente").slice(0, 12).map((x) => `<div class="linha" style="padding:6px 0"><span class="tag ${x.status === "executada" ? "o" : x.status === "erro" ? "e" : ""}">${esc(x.status)}</span><span>${esc(ROTULO_ACAO[x.acao] || x.acao)}</span><span class="mut">${esc(x.resultado?.erro ?? "")} ${dt(x.executado_em || x.criado_em)}</span></div>`).join("") || `<p class="mut">Nenhuma ainda.</p>`}<p class="mut">Instruções do robô: aba Prompts → "Robô Ultra Controle".</p></div>`;
+  const ch = $("#rchat"); ch.scrollTop = ch.scrollHeight;
+  $("#m").onclick = async (e) => {
+    const s = e.target.closest("[data-s]"); if (s) { $("#rmsg").value = s.dataset.s; $("#rmsg").focus(); return; }
+    const a = e.target.closest("[data-apr]"), r = e.target.closest("[data-rec]");
+    if (r) { try { await mkt("/assistente/recusar", { tarefa_id: r.dataset.rec }); aviso("Recusada"); } catch (err) { aviso(err.message, true); } return robo(); }
+    if (a) {
+      a.disabled = true;
+      if (!(await Seg.pedirCodigo(sb, "Aprovar: " + (a.closest(".linha").querySelector("strong")?.textContent || "ação")))) { a.disabled = false; return; }
+      try { await mkt("/assistente/aprovar", { tarefa_id: a.dataset.apr }); aviso("Executada ✓"); } catch (err) { aviso(err.message, true); }
+      robo();
+    }
+  };
+  $("#frobo").onsubmit = async (e) => {
+    e.preventDefault(); const t = $("#rmsg").value.trim(); if (!t) return;
+    ch.insertAdjacentHTML("beforeend", bol({ papel: "user", conteudo: t }) + `<div class="b cliente" id="rpens">Trabalhando…</div>`); ch.scrollTop = ch.scrollHeight;
+    $("#rmsg").value = ""; $("#renv").disabled = true;
+    try { await mkt("/assistente/chat", { mensagem: t }); robo(); }
+    catch (err) { $("#rpens").outerHTML = `<div class="b cliente">⚠ ${esc(err.message)}</div>`; $("#renv").disabled = false; }
+  };
+}
+async function seguranca() { await Seg.painelSeguranca(sb, $("#m"), aviso); }
 
 window.addEventListener("hashchange", () => { const a = location.hash.slice(1); if (me && a && a !== aba) ir(a); });
 sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") telaLogin(); });

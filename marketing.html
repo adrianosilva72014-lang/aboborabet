@@ -29,6 +29,7 @@
 <dialog id="dlg"><div id="dlgc"></div></dialog>
 <div class="aviso" id="aviso"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="seguranca.js"></script>
 <script>
 {
 const SB_URL = "https://yvjifylaubvhdouurrsz.supabase.co";
@@ -51,12 +52,24 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".btema")) ret
 
 function aviso(t, erro) { const a = $("#aviso"); a.textContent = t; a.style.borderColor = erro ? "var(--err)" : "var(--our)"; a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", 5000); }
 function chk(r) { if (r.error) { aviso(r.error.message, true); throw r.error; } return r.data; }
-async function fn(rota, body) {
+async function fn(rota, body, tentouCodigo) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(FN + rota, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify(body ?? {}) });
   const j = await r.json().catch(() => ({}));
+  // ação sensível: pede o código do autenticador e tenta de novo uma vez
+  if (r.status === 403 && j.precisa_codigo && !tentouCodigo && (await Seg.pedirCodigo(sb, "Confirme com o código do autenticador"))) return fn(rota, body, true);
   if (!r.ok) { const e = new Error(j.erro || "Erro " + r.status); e.dados = j; throw e; }
   return j;
+}
+async function sensivel(motivo, consulta) {
+  const r = await Seg.comCodigo(sb, motivo, async () => {
+    const res = await consulta();
+    if (res.error) { aviso(res.error.message, true); return { erro: true }; }
+    if (Array.isArray(res.data) && res.data.length === 0) return { negado: true };
+    return { ok: true };
+  });
+  if (r?.negado) aviso("Não autorizado: confirme com o código do autenticador", true);
+  return !!r?.ok;
 }
 function abrir(html) { $("#dlgc").innerHTML = html; $("#dlg").showModal(); }
 function fechar() { $("#dlg").close(); }
@@ -68,6 +81,7 @@ const CANAL = { meta: "Meta (Facebook/Instagram)", google: "Google Pesquisa" };
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.href = "index.html"; return; }
+  if (!(await Seg.garantirLogin(sb, $("#app")))) return;
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
   if (!me || !["gerente", "admin"].includes(me.papel)) { $("#app").innerHTML = `<div class="login"><div class="card"><h2>Acesso restrito</h2><p>O Marketing AI é só para gerente ou administrador.</p><a href="index.html">Voltar ao painel</a></div></div>`; return; }
   const ABAS = [["painel", "Painel"], ["robo", "Robô"], ["campanhas", "Campanhas"], ["criativos", "Criativos"], ["inteligencia", "Inteligência"], ["conexoes", "Conexões"], ["conformidade", "Conformidade"]];
@@ -314,12 +328,13 @@ async function conformidade() {
    <div><label>Orçamento total máximo (R$)</label><input id="w_ot" type="number" min="0" value="${esc(c.mkt_orcamento_total_max)}"></div></div>
    <label><input type="checkbox" id="w_pa" style="width:auto;min-height:0" ${c.mkt_publicar_pausado !== false ? "checked" : ""}> Publicar campanhas pausadas (você ativa depois de conferir na plataforma)</label>
    <button style="margin-top:12px">Salvar</button></form>`;
-  $("#fa").onsubmit = async (e) => { e.preventDefault(); chk(await sb.from("mkt_anunciante").update({ razao_social: $("#a_rs").value || null, cnpj: $("#a_cnpj").value || null, licenca_spa_numero: $("#a_lic").value || null, licenca_spa_validade: $("#a_val").value || null, dominio_licenciado: $("#a_dom").value.trim().toLowerCase() || null, autorizacao_meta: $("#a_meta").value, certificacao_google: $("#a_goo").value, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("id", 1)); aviso("Anunciante salvo"); };
+  $("#fa").onsubmit = async (e) => { e.preventDefault(); if (await sensivel("Confirme para alterar o anunciante", () => sb.from("mkt_anunciante").update({ razao_social: $("#a_rs").value || null, cnpj: $("#a_cnpj").value || null, licenca_spa_numero: $("#a_lic").value || null, licenca_spa_validade: $("#a_val").value || null, dominio_licenciado: $("#a_dom").value.trim().toLowerCase() || null, autorizacao_meta: $("#a_meta").value, certificacao_google: $("#a_goo").value, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("id", 1).select())) aviso("Anunciante salvo"); };
   $("#fw").onsubmit = async (e) => {
     e.preventDefault();
     const sets = [["mkt_whatsapp_numero", $("#w_num").value.replace(/\D/g, "")], ["mkt_mensagem_inicial", $("#w_msg").value], ["mkt_orcamento_diario_max", Number($("#w_od").value) || 0], ["mkt_orcamento_total_max", Number($("#w_ot").value) || 0], ["mkt_publicar_pausado", $("#w_pa").checked]];
-    for (const [k, v] of sets) chk(await sb.from("config").update({ valor: v, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("chave", k));
-    aviso("Configurações salvas");
+    let tudo = true;
+    for (const [k, v] of sets) if (!(await sensivel("Confirme para alterar limites e WhatsApp", () => sb.from("config").update({ valor: v, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("chave", k).select()))) { tudo = false; break; }
+    if (tudo) aviso("Configurações salvas");
   };
 }
 
