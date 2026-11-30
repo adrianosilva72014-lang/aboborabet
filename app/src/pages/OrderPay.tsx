@@ -86,7 +86,7 @@ export default function OrderPay() {
         <div className="mt-3 flex flex-wrap gap-1.5">
           {order.numbers.map((n) => <span key={n} className="rounded-lg border border-gold/40 bg-gold/10 px-2 py-1 font-mono text-sm text-gold-light">{pad(n, total)}</span>)}
         </div>
-        <div className="mt-4 flex items-end justify-between border-t border-ink-line pt-3">
+        <div className="mt-4 flex items-end justify-between border-t border-white/10 pt-3">
           <span className="text-mute">{order.quantity} número(s)</span>
           <span className="text-2xl font-bold gold-text">{brl(order.amount_cents)}</span>
         </div>
@@ -107,7 +107,7 @@ export default function OrderPay() {
               <p className={`font-mono text-4xl font-bold ${cd.left < 120000 ? "text-warn" : "gold-text"}`}>{cd.text}</p>
               {pay.qr_code_base64 && <img src={`data:image/png;base64,${pay.qr_code_base64}`} alt="QR Code Pix" className="mx-auto mt-4 w-60 rounded-2xl bg-white p-3" />}
               <p className="mt-4 text-sm text-mute">Ou use o Pix copia e cola:</p>
-              <div className="mt-2 break-all rounded-xl border border-ink-line bg-ink-3 p-3 text-left font-mono text-xs text-mute">{pay.qr_code}</div>
+              <div className="mt-2 break-all rounded-2xl border border-white/10 bg-white/[0.06] p-3 text-left font-mono text-xs text-mute">{pay.qr_code}</div>
               <button className="btn-gold mt-3 w-full" onClick={async () => { if (await copyText(pay.qr_code ?? "")) toast("Código Pix copiado!", "ok"); }}><Icon name="copy" /> Copiar código Pix</button>
               <p className="mt-4 flex items-center justify-center gap-2 text-sm text-mute"><span className="h-2 w-2 animate-pulse rounded-full bg-gold" /> Aguardando confirmação do Mercado Pago</p>
               <p className="mt-1 text-xs text-mute">Cobrança nº {pay.provider_payment_id}. A aprovação aparece aqui automaticamente.</p>

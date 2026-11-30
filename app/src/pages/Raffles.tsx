@@ -50,7 +50,7 @@ export default function Raffles() {
         {[["abertas", "Abertas"], ["encerradas", "Encerradas"]].map(([k, l]) => (
           <button key={k} onClick={() => set("status", k === "abertas" ? "" : k)} className={`chip ${status === k ? "chip-on" : ""}`}>{l}</button>
         ))}
-        <select value={ord} onChange={(e) => set("ordem", e.target.value)} className="chip ml-auto bg-ink-3 pr-2" aria-label="Ordenar">
+        <select value={ord} onChange={(e) => set("ordem", e.target.value)} className="chip ml-auto bg-white/[0.06] pr-2" aria-label="Ordenar">
           {ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </div>

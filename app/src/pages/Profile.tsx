@@ -23,7 +23,7 @@ function InstallCard() {
   if (standalone) return null;
   return (
     <div className="card flex items-center gap-3 p-4">
-      <div className="grid h-11 w-11 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name="install" /></div>
+      <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gold/15 text-gold"><Icon name="install" /></div>
       <div className="flex-1 text-sm">
         <p className="font-semibold">Instalar o aplicativo</p>
         <p className="text-mute">{ios ? "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”." : can ? "Adicione à tela inicial do celular." : "Abra no navegador do celular para instalar."}</p>
@@ -49,13 +49,13 @@ export function ProfileHome() {
   return (
     <div className="mx-auto max-w-lg animate-rise">
       <div className="card flex items-center gap-4 p-5">
-        <div className="grid h-14 w-14 place-items-center rounded-full bg-gold-grad font-display text-2xl font-bold text-ink">{profile.full_name[0]}</div>
+        <div className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-gold-grad font-display text-2xl font-bold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">{profile.full_name[0]}</div>
         <div className="min-w-0"><p className="truncate font-semibold">{profile.full_name}</p><p className="truncate text-sm text-mute">{profile.email}</p></div>
       </div>
       {isAdmin && <Link to="/admin" className="btn-gold mt-4 w-full"><Icon name="settings" /> Painel administrativo</Link>}
-      <div className="card mt-4 divide-y divide-ink-line">
+      <div className="card mt-4 divide-y divide-white/[0.07]">
         {items.map(([to, icon, label]) => (
-          <Link key={to} to={to} className="flex min-h-[56px] items-center gap-3 px-4 hover:bg-ink-3"><Icon name={icon} className="h-5 w-5 text-gold" /><span className="flex-1">{label}</span><span className="text-mute">›</span></Link>
+          <Link key={to} to={to} className="flex min-h-[56px] items-center gap-3 px-4 hover:bg-white/[0.06]"><Icon name={icon} className="h-5 w-5 text-gold" /><span className="flex-1">{label}</span><span className="text-mute">›</span></Link>
         ))}
       </div>
       <div className="mt-4"><InstallCard /></div>
@@ -121,7 +121,7 @@ export function ProfileFinance() {
       {err && <ErrorBox message={err} />}
       <div className="card mb-4 p-4"><p className="text-sm text-mute">Total pago</p><p className="text-2xl font-bold gold-text">{brl(totalPaid)}</p></div>
       {!pays.length ? <Empty icon="receipt" title="Nenhuma transação ainda" /> : (
-        <div className="card divide-y divide-ink-line">
+        <div className="card divide-y divide-white/[0.07]">
           {pays.map((p) => (
             <div key={p.id} className="flex items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
@@ -206,7 +206,7 @@ export function ProfileSupport() {
           <div key={t.id} className="card p-4">
             <div className="flex items-center justify-between gap-2"><p className="font-semibold">{t.subject}</p><StatusBadge status={t.status} /></div>
             <p className="mt-1 whitespace-pre-line text-sm text-mute">{t.message}</p>
-            {t.admin_reply && <div className="mt-3 rounded-xl border border-gold/30 bg-gold/5 p-3 text-sm"><p className="text-xs text-gold-light">Resposta · {dateTime(t.replied_at)}</p><p className="mt-1 whitespace-pre-line">{t.admin_reply}</p></div>}
+            {t.admin_reply && <div className="mt-3 rounded-2xl border border-gold/30 bg-gold/5 p-3 text-sm"><p className="text-xs text-gold-light">Resposta · {dateTime(t.replied_at)}</p><p className="mt-1 whitespace-pre-line">{t.admin_reply}</p></div>}
           </div>
         ))}
       </div>

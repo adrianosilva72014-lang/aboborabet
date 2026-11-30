@@ -36,7 +36,7 @@ export default function Winners() {
               </div>
               <div className="text-center"><p className="text-xs text-mute">Número</p><p className="font-mono text-3xl font-bold gold-text">{String(w.winning_number).padStart(w.digits, "0")}</p></div>
             </div>
-            <details className="border-t border-ink-line p-4 text-sm">
+            <details className="border-t border-white/10 p-4 text-sm">
               <summary className="cursor-pointer list-none text-gold-light">Auditoria do sorteio</summary>
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-mute">
                 <dt>Modalidade</dt><dd className="text-white">Loteria Federal (Caixa)</dd>

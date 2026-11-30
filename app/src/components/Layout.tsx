@@ -5,7 +5,7 @@ import { Icon, PageLoader } from "./ui";
 const TABS = [
   { to: "/", label: "Início", icon: "home", end: true },
   { to: "/rifas", label: "Rifas", icon: "ticket" },
-  { to: "/meus-numeros", label: "Meus números", icon: "grid" },
+  { to: "/meus-numeros", label: "Números", icon: "grid" },
   { to: "/ganhadores", label: "Ganhadores", icon: "trophy" },
   { to: "/perfil", label: "Perfil", icon: "user" },
 ];
@@ -24,21 +24,21 @@ export default function Layout() {
   const { session, isAdmin, unread } = useAuth();
   const loc = useLocation();
   return (
-    <div className="min-h-dvh bg-ink">
+    <div className="min-h-dvh">
       {/* topo */}
-      <header className="safe-top sticky top-0 z-40 border-b border-ink-line/60 bg-ink/85 backdrop-blur-xl">
+      <header className="bar-glass safe-top sticky top-0 z-40 border-b border-white/[0.07]">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
           <Logo />
           <nav className="ml-6 hidden flex-1 items-center gap-1 md:flex">
             {TABS.map((t) => (
-              <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `rounded-lg px-3 py-2 text-sm transition ${isActive ? "text-gold-light" : "text-mute hover:text-white"}`}>{t.label}</NavLink>
+              <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `rounded-full px-4 py-2 text-sm transition ${isActive ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" : "text-white/60 hover:text-white"}`}>{t.to === "/meus-numeros" ? "Meus números" : t.label}</NavLink>
             ))}
-            {isAdmin && <NavLink to="/admin" className="ml-2 rounded-lg border border-gold/40 px-3 py-1.5 text-sm text-gold-light">Admin</NavLink>}
+            {isAdmin && <NavLink to="/admin" className="btn-ghost btn-sm ml-2">Admin</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            {isAdmin && <Link to="/admin" className="rounded-lg border border-gold/40 px-2.5 py-1 text-xs text-gold-light md:hidden">Admin</Link>}
+            {isAdmin && <Link to="/admin" className="btn-ghost btn-sm !min-h-[34px] !px-3 text-xs md:hidden">Admin</Link>}
             {session ? (
-              <Link to="/perfil/notificacoes" className="relative grid h-10 w-10 place-items-center rounded-full border border-ink-line bg-ink-2" aria-label={`Notificações${unread ? `, ${unread} novas` : ""}`}>
+              <Link to="/perfil/notificacoes" className="glass relative grid h-10 w-10 place-items-center rounded-full" aria-label={`Notificações${unread ? `, ${unread} novas` : ""}`}>
                 <Icon name="bell" />
                 {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-ink">{unread > 9 ? "9+" : unread}</span>}
               </Link>
@@ -49,17 +49,17 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 md:pb-16">
+      <main className="mx-auto max-w-6xl px-4 pb-36 pt-5 md:pb-16">
         <Outlet />
       </main>
 
       {/* barra inferior (celular) */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-ink-line/70 bg-ink/90 backdrop-blur-xl md:hidden" aria-label="Navegação principal">
-        <div className="mx-auto grid max-w-lg grid-cols-5">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 md:hidden" style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }} aria-label="Navegação principal">
+        <div className="bar-glass mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/[0.12] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_20px_40px_-10px_rgba(0,0,0,.9)]">
           {TABS.map((t) => (
-            <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] transition ${isActive ? "text-gold-light" : "text-mute"}`}>
+            <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-medium transition ${isActive ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.28)]" : "text-white/55"}`}>
               {({ isActive }) => (<>
-                <span className={`grid h-7 w-12 place-items-center rounded-full transition ${isActive ? "bg-gold/15" : ""}`}><Icon name={t.icon} className="h-[22px] w-[22px]" /></span>
+                <Icon name={t.icon} className={`h-[22px] w-[22px] ${isActive ? "text-gold-light" : ""}`} />
                 {t.label}
               </>)}
             </NavLink>
@@ -67,7 +67,7 @@ export default function Layout() {
         </div>
       </nav>
 
-      <footer className="mx-auto hidden max-w-6xl border-t border-ink-line px-4 py-8 text-sm text-mute md:flex md:gap-6">
+      <footer className="mx-auto hidden max-w-6xl border-t border-white/[0.06] px-4 py-8 text-sm text-mute md:flex md:gap-6">
         <Link to="/termos" className="hover:text-white">Termos de uso</Link>
         <Link to="/privacidade" className="hover:text-white">Política de privacidade</Link>
         <Link to="/perfil/atendimento" className="hover:text-white">Atendimento</Link>

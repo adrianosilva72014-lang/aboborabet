@@ -36,9 +36,9 @@ export default function MyNumbers() {
   return (
     <div className="animate-rise">
       <PageHeader title="Meus números" />
-      <div className="grid grid-cols-3 rounded-xl border border-ink-line bg-ink-2 p-1">
+      <div className="seg grid-cols-3">
         {TABS.map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`relative min-h-[44px] rounded-lg text-sm font-semibold ${tab === k ? "bg-gold-grad text-ink" : "text-mute"}`}>
+          <button key={k} onClick={() => setTab(k)} className={`seg-btn relative ${tab === k ? "seg-on" : ""}`}>
             {l}{k === "pending" && pending.length > 0 && <span className="ml-1 rounded-full bg-warn px-1.5 text-[11px] text-ink">{pending.length}</span>}
           </button>
         ))}
@@ -49,17 +49,17 @@ export default function MyNumbers() {
         {tab === "paid" && (byCampaign.length ? byCampaign.map((g, i) => (
           <div key={i} className="card overflow-hidden">
             <div className="flex items-center gap-3 p-4">
-              <CampaignImage src={g.camp?.images?.[0]} alt="" className="h-14 w-14 rounded-xl" />
+              <CampaignImage src={g.camp?.images?.[0]} alt="" className="h-14 w-14 rounded-2xl" />
               <div className="min-w-0 flex-1">
                 <Link to={`/rifa/${g.camp?.slug}`} className="block truncate font-semibold">{g.camp?.title}</Link>
                 <p className="text-xs text-mute">Sorteio {dateShort(g.camp?.draw_date)} · {g.numbers.length} número(s)</p>
               </div>
               <StatusBadge status={g.camp?.status ?? "published"} />
             </div>
-            <div className="flex flex-wrap gap-1.5 border-t border-ink-line p-4">
+            <div className="flex flex-wrap gap-1.5 border-t border-white/10 p-4">
               {g.numbers.sort((a, b) => a - b).map((n) => <span key={n} className="rounded-lg border border-gold/40 bg-gold/10 px-2 py-1 font-mono text-sm text-gold-light">{pad(n, g.camp?.total_numbers ?? 100)}</span>)}
             </div>
-            <div className="flex flex-wrap gap-2 border-t border-ink-line px-4 py-3">
+            <div className="flex flex-wrap gap-2 border-t border-white/10 px-4 py-3">
               {g.orders.map((o) => <Link key={o.id} to={`/comprovante/${o.id}`} className="inline-flex items-center gap-1 text-xs text-mute hover:text-gold-light"><Icon name="receipt" className="h-3.5 w-3.5" /> Comprovante {o.code}</Link>)}
             </div>
           </div>
@@ -73,9 +73,9 @@ export default function MyNumbers() {
         )) : <Empty icon="check" title="Nenhum Pix pendente" />)}
 
         {tab === "all" && (orders.length ? (
-          <div className="card divide-y divide-ink-line">
+          <div className="card divide-y divide-white/[0.07]">
             {orders.map((o) => (
-              <Link key={o.id} to={o.status === "paid" ? `/comprovante/${o.id}` : `/pedido/${o.id}`} className="flex items-center gap-3 p-4 hover:bg-ink-3">
+              <Link key={o.id} to={o.status === "paid" ? `/comprovante/${o.id}` : `/pedido/${o.id}`} className="flex items-center gap-3 p-4 hover:bg-white/[0.06]">
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{o.campaigns?.title}</p><p className="text-xs text-mute">{o.code} · {dateTime(o.created_at)}</p></div>
                 <div className="text-right"><p className="text-sm font-semibold">{brl(o.amount_cents)}</p><StatusBadge status={o.status} /></div>
               </Link>

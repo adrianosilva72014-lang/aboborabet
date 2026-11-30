@@ -44,7 +44,7 @@ export function Progress({ value, total, reserved = 0, showLabel = true }: { val
   const rpct = total ? Math.min(100 - pct, (reserved / total) * 100) : 0;
   return (
     <div>
-      <div className="relative h-2 overflow-hidden rounded-full bg-ink-line">
+      <div className="relative h-2 overflow-hidden rounded-full bg-white/[0.09] shadow-[inset_0_1px_2px_rgba(0,0,0,.5)]">
         <div className="absolute inset-y-0 left-0 origin-left animate-fill rounded-full bg-gold-grad" style={{ width: `${pct}%` }} />
         {rpct > 0 && <div className="absolute inset-y-0 bg-warn/60" style={{ left: `${pct}%`, width: `${rpct}%` }} />}
       </div>
@@ -64,7 +64,7 @@ export function PageLoader() {
 export function Empty({ icon = "ticket", title, text, action }: { icon?: string; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-10 text-center">
-      <div className="mb-3 rounded-full border border-gold/30 p-3 text-gold"><Icon name={icon} className="h-6 w-6" /></div>
+      <div className="glass mb-3 rounded-full p-3 text-gold-light"><Icon name={icon} className="h-6 w-6" /></div>
       <p className="font-semibold">{title}</p>
       {text && <p className="mt-1 max-w-sm text-sm text-mute">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -74,7 +74,7 @@ export function Empty({ icon = "ticket", title, text, action }: { icon?: string;
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-xl border border-bad/40 bg-bad/10 p-4 text-sm text-red-200">
+    <div role="alert" className="rounded-2xl border border-bad/30 bg-bad/10 p-4 text-sm text-red-200 backdrop-blur-xl">
       {message}
       {onRetry && <button onClick={onRetry} className="ml-2 font-semibold text-white underline">Tentar de novo</button>}
     </div>
@@ -84,8 +84,8 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 export function PageHeader({ title, back, right }: { title: string; back?: string; right?: ReactNode }) {
   return (
     <div className="mb-5 flex items-center gap-3">
-      {back && <Link to={back} className="grid h-10 w-10 place-items-center rounded-full border border-ink-line bg-ink-2" aria-label="Voltar"><Icon name="back" /></Link>}
-      <h1 className="flex-1 font-display text-2xl font-semibold sm:text-3xl">{title}</h1>
+      {back && <Link to={back} className="glass grid h-10 w-10 place-items-center rounded-full" aria-label="Voltar"><Icon name="back" /></Link>}
+      <h1 className="flex-1 font-display text-[28px] font-bold leading-tight sm:text-[34px]">{title}</h1>
       {right}
     </div>
   );
@@ -115,12 +115,12 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="safe-bottom max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl border border-ink-line bg-ink-2 p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ink-line sm:hidden" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-md sm:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="safe-bottom glass max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-[32px] !bg-[#141414]/80 p-5 sm:rounded-[32px]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/25 sm:hidden" />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
-          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-ink-3" aria-label="Fechar"><Icon name="x" /></button>
+          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur" aria-label="Fechar"><Icon name="x" /></button>
         </div>
         {children}
       </div>
@@ -144,7 +144,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex flex-col items-center gap-2 p-4 safe-top" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={`pointer-events-auto max-w-md animate-rise rounded-xl border px-4 py-3 text-sm shadow-card ${t.kind === "err" ? "border-bad/40 bg-[#2a1111]" : t.kind === "ok" ? "border-ok/40 bg-[#0f2117]" : "border-gold/40 bg-ink-2"}`}>{t.text}</div>
+          <div key={t.id} className={`glass pointer-events-auto max-w-md animate-rise rounded-full px-5 py-3 text-sm ${t.kind === "err" ? "!border-bad/40 !bg-[#3a1111]/70" : t.kind === "ok" ? "!border-ok/40 !bg-[#0f2a17]/70" : "!bg-black/60"}`}>{t.text}</div>
         ))}
       </div>
     </ToastCtx.Provider>

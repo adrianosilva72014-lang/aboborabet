@@ -12,22 +12,22 @@ export default function CampaignCard({ c, wide = false }: { c: Campaign; wide?: 
   const available = c.total_numbers - c.sold_count - c.reserved_count;
   const open = c.status === "published";
   return (
-    <article className={`card group overflow-hidden transition hover:border-gold/40 ${wide ? "w-[82vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none" : ""}`}>
+    <article className={`card group overflow-hidden p-2 transition hover:border-white/20 ${wide ? "w-[82vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none" : ""}`}>
       <Link to={`/rifa/${c.slug}`} className="block">
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
           <CampaignImage src={c.images[0]} alt={c.prize} className="h-full w-full transition duration-500 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />
           <div className="absolute left-3 top-3 flex gap-2">
-            {c.featured && <span className="rounded-full bg-gold-grad px-2.5 py-0.5 text-[11px] font-bold text-ink">Destaque</span>}
+            {c.featured && <span className="pill-gold">Destaque</span>}
             {!open && <StatusBadge status={c.status} />}
           </div>
           <div className="absolute bottom-3 left-3 right-3">
             <p className="text-xs uppercase tracking-wider text-gold-light/90">{c.category}</p>
-            <h3 className="line-clamp-2 font-display text-lg font-semibold leading-tight">{c.prize}</h3>
+            <h3 className="line-clamp-2 font-display text-[19px] font-bold leading-tight">{c.prize}</h3>
           </div>
         </div>
       </Link>
-      <div className="space-y-3 p-4">
+      <div className="space-y-3 px-2 pb-2 pt-3">
         <div className="flex items-end justify-between">
           <div><p className="text-xs text-mute">Por número</p><p className="text-xl font-bold gold-text">{brl(c.price_cents)}</p></div>
           <div className="text-right text-xs text-mute">
@@ -45,5 +45,5 @@ export default function CampaignCard({ c, wide = false }: { c: Campaign; wide?: 
 }
 
 export function CardSkeleton() {
-  return <div className="card overflow-hidden"><div className="skeleton aspect-[4/3] rounded-none" /><div className="space-y-3 p-4"><div className="skeleton h-6 w-1/2" /><div className="skeleton h-2" /><div className="skeleton h-12" /></div></div>;
+  return <div className="card overflow-hidden p-2"><div className="skeleton aspect-[4/3] rounded-[20px]" /><div className="space-y-3 px-2 pb-2 pt-3"><div className="skeleton h-6 w-1/2" /><div className="skeleton h-2" /><div className="skeleton h-12" /></div></div>;
 }

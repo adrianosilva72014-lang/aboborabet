@@ -22,10 +22,10 @@ export function CampaignList() {
         ))}
       </div>
       {!shown.length ? <Empty title="Nenhuma campanha" action={<Link to="/admin/campanhas/nova" className="btn-gold">Criar campanha</Link>} /> : (
-        <div className="card divide-y divide-ink-line">
+        <div className="card divide-y divide-white/[0.07]">
           {shown.map((c) => (
-            <Link key={c.id} to={`/admin/campanhas/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-ink-3">
-              {c.images[0] ? <img src={c.images[0]} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-lg bg-ink-3" />}
+            <Link key={c.id} to={`/admin/campanhas/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-white/[0.06]">
+              {c.images[0] ? <img src={c.images[0]} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-lg bg-white/[0.06]" />}
               <div className="min-w-0 flex-1"><p className="truncate font-semibold">{c.title}</p><p className="text-xs text-mute">{brl(c.price_cents)} · {c.sold_count}/{c.total_numbers} vendidos · sorteio {dateShort(c.draw_date)}</p></div>
               <StatusBadge status={c.status} />
             </Link>
@@ -166,7 +166,7 @@ export function CampaignEditor() {
             <p className="label">Fotografias</p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {v.images.map((src, i) => (
-                <div key={src} className="relative aspect-square overflow-hidden rounded-xl border border-ink-line">
+                <div key={src} className="relative aspect-square overflow-hidden rounded-2xl border border-white/10">
                   <img src={src} alt="" className="h-full w-full object-cover" />
                   <div className="absolute inset-x-1 bottom-1 flex justify-between">
                     <button type="button" className="rounded bg-ink/80 px-1.5 text-xs" disabled={i === 0} onClick={() => setV((x) => { const a = [...x.images]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; return { ...x, images: a }; })} aria-label="Mover para a esquerda">←</button>
@@ -175,7 +175,7 @@ export function CampaignEditor() {
                   {i === 0 && <span className="absolute left-1 top-1 rounded bg-gold px-1 text-[10px] font-bold text-ink">Capa</span>}
                 </div>
               ))}
-              <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border border-dashed border-gold/40 text-center text-xs text-mute">
+              <label className="grid aspect-square cursor-pointer place-items-center rounded-2xl border border-dashed border-gold/40 text-center text-xs text-mute">
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
                 {uploading ? "Enviando…" : <span><Icon name="upload" className="mx-auto mb-1 h-5 w-5 text-gold" />Adicionar</span>}
               </label>
@@ -185,7 +185,7 @@ export function CampaignEditor() {
 
         <section className="card space-y-4 p-5">
           <p className="font-semibold">Números e datas</p>
-          {locked && <p className="rounded-xl bg-ink-3 p-3 text-xs text-mute">Há reservas ou vendas: valor, quantidade e modalidade estão travados.</p>}
+          {locked && <p className="rounded-2xl bg-white/[0.06] p-3 text-xs text-mute">Há reservas ou vendas: valor, quantidade e modalidade estão travados.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             {F({ k: "price", label: "Valor por número (R$)", inputMode: "decimal", disabled: locked })}
             {F({ k: "total_numbers", label: "Quantidade de números", inputMode: "numeric", disabled: locked })}
@@ -213,7 +213,7 @@ export function CampaignEditor() {
             <textarea id="f-reg" className="input min-h-[220px] py-3 text-sm" value={v.regulation} onChange={set("regulation")} />
             <p className="mt-1 text-xs text-mute">Mínimo de 200 caracteres. Revise o modelo com seu advogado e complete os campos entre colchetes.</p>
           </div>
-          <label className="flex items-start gap-3 rounded-xl border border-gold/30 p-3 text-sm">
+          <label className="flex items-start gap-3 rounded-2xl border border-gold/30 p-3 text-sm">
             <input type="checkbox" checked={v.compliance} onChange={set("compliance")} className="mt-0.5 h-5 w-5 accent-[#F7A823]" />
             <span>Confirmo que esta campanha possui a autorização aplicável informada acima, que a modalidade de sorteio é legalmente permitida e que o regulamento foi revisado. Sem esta confirmação a campanha não pode ser publicada.</span>
           </label>
@@ -272,7 +272,7 @@ export function CampaignParticipants() {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-mute"><tr><th className="p-3">Participante</th><th className="p-3">Números</th><th className="p-3 text-right">Valor</th><th className="p-3">Status</th></tr></thead>
-            <tbody className="divide-y divide-ink-line">
+            <tbody className="divide-y divide-white/[0.07]">
               {shown.map((o) => { const p = people.get(o.user_id); return (
                 <tr key={o.id}><td className="p-3"><Link to={`/admin/clientes/${o.user_id}`} className="font-semibold hover:text-gold-light">{p?.full_name ?? "—"}</Link><p className="text-xs text-mute">{o.code} · {dateTime(o.created_at)}</p></td>
                   <td className="max-w-[260px] p-3 font-mono text-xs">{o.numbers.map((n) => pad(n, c.total_numbers)).join(" ")}</td>

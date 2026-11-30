@@ -62,7 +62,7 @@ export default function Home() {
   return (
     <div className="animate-rise">
       <p className="text-sm text-mute">{hello}{first ? `, ${first}` : ""}</p>
-      <h1 className="mt-0.5 font-display text-[28px] font-semibold leading-tight sm:text-4xl">Concorra a prêmios <span className="gold-text">exclusivos</span></h1>
+      <h1 className="mt-0.5 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl">Concorra a prêmios <span className="gold-text">exclusivos</span></h1>
 
       <form onSubmit={(e) => { e.preventDefault(); nav(`/rifas?q=${encodeURIComponent(q)}`); }} className="relative mt-5">
         <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-mute" />
@@ -81,12 +81,12 @@ export default function Home() {
       {list === null ? (
         <div className="skeleton mt-6 h-72" />
       ) : groups.featured ? (
-        <Link to={`/rifa/${groups.featured.slug}`} className="group relative mt-6 block overflow-hidden rounded-3xl border border-gold/30 shadow-gold">
-          <CampaignImage src={groups.featured.images[0]} alt={groups.featured.prize} className="h-72 w-full transition duration-700 group-hover:scale-105 sm:h-96" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
-            <span className="rounded-full bg-gold-grad px-3 py-1 text-xs font-bold text-ink">Em destaque</span>
-            <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold leading-tight sm:text-5xl">{groups.featured.prize}</h2>
+        <Link to={`/rifa/${groups.featured.slug}`} className="group relative mt-6 block overflow-hidden rounded-[32px] border border-white/15 shadow-[0_30px_60px_-20px_rgba(255,122,0,.35)]">
+          <CampaignImage src={groups.featured.images[0]} alt={groups.featured.prize} className="h-[440px] w-full transition duration-700 group-hover:scale-105 sm:h-[480px]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <div className="absolute inset-x-3 bottom-3 rounded-[24px] border border-white/15 bg-black/35 p-4 backdrop-blur-2xl sm:inset-x-5 sm:bottom-5 sm:p-6" style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,.15)" }}>
+            <span className="pill-gold !px-3 !py-1 !text-xs">Em destaque</span>
+            <h2 className="mt-3 max-w-xl font-display text-[30px] font-bold leading-[1.05] sm:text-5xl">{groups.featured.prize}</h2>
             <p className="mt-1 text-sm text-mute">Sorteio {dateShort(groups.featured.draw_date)} · {brl(groups.featured.price_cents)} por número</p>
             <div className="mt-4 max-w-md"><Progress value={groups.featured.sold_count} reserved={groups.featured.reserved_count} total={groups.featured.total_numbers} /></div>
             <span className="btn-gold mt-4">PARTICIPAR</span>
@@ -112,7 +112,7 @@ export default function Home() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {winners.map((w) => (
               <div key={w.draw_id} className="card flex items-center gap-3 p-3">
-                <CampaignImage src={w.image ?? undefined} alt={w.prize} className="h-14 w-14 rounded-xl" />
+                <CampaignImage src={w.image ?? undefined} alt={w.prize} className="h-14 w-14 rounded-2xl" />
                 <div className="min-w-0 flex-1"><p className="truncate font-semibold">{w.winner_name}</p><p className="truncate text-sm text-mute">{w.prize}</p></div>
                 <span className="rounded-lg border border-gold/40 px-2 py-1 font-mono text-gold-light">{pad(w.winning_number, 10 ** w.digits)}</span>
               </div>
@@ -121,7 +121,7 @@ export default function Home() {
         </section>
       )}
 
-      <div className="mt-10 flex items-start gap-3 rounded-2xl border border-ink-line bg-ink-2 p-4 text-sm text-mute">
+      <div className="card mt-10 flex items-start gap-3 p-4 text-sm text-mute">
         <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
         <p>Pagamento por Pix confirmado direto pelo Mercado Pago, números travados no banco de dados e sorteio pela Loteria Federal com registro público. Só publicamos campanhas com regulamento e autorização informados.</p>
       </div>

@@ -117,7 +117,7 @@ export default function RaffleDetail() {
         {/* galeria */}
         <div>
           <div ref={gallery} onScroll={(e) => { const el = e.currentTarget; setImg(Math.round(el.scrollLeft / el.clientWidth)); }}
-            className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl border border-ink-line [scrollbar-width:none]">
+            className="flex snap-x snap-mandatory overflow-x-auto rounded-[28px] border border-white/10 [scrollbar-width:none]">
             {(c.images.length ? c.images : [""]).map((src, i) => (
               <div key={i} className="aspect-[4/3] w-full shrink-0 snap-start"><CampaignImage src={src || undefined} alt={`${c.prize} — foto ${i + 1}`} className="h-full w-full" /></div>
             ))}
@@ -125,7 +125,7 @@ export default function RaffleDetail() {
           {c.images.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto">
               {c.images.map((src, i) => (
-                <button key={i} onClick={() => scrollTo(i)} className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === img ? "border-gold" : "border-transparent opacity-60"}`} aria-label={`Foto ${i + 1}`}>
+                <button key={i} onClick={() => scrollTo(i)} className={`h-16 w-20 shrink-0 overflow-hidden rounded-2xl border-2 ${i === img ? "border-white/70" : "border-transparent opacity-50"}`} aria-label={`Foto ${i + 1}`}>
                   <img src={src} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
@@ -136,7 +136,7 @@ export default function RaffleDetail() {
         {/* informações */}
         <div>
           <div className="flex flex-wrap items-center gap-2"><span className="text-xs uppercase tracking-wider text-gold-light">{c.category}</span><StatusBadge status={c.status} /></div>
-          <h1 className="mt-1 font-display text-3xl font-semibold leading-tight">{c.prize}</h1>
+          <h1 className="mt-1 font-display text-[32px] font-bold leading-tight">{c.prize}</h1>
           <p className="mt-1 text-mute">{c.title}</p>
 
           <div className="mt-5 grid grid-cols-3 gap-2 text-center">
@@ -167,9 +167,9 @@ export default function RaffleDetail() {
       {open && (
         <section className="card mt-6 p-4 sm:p-6" aria-labelledby="part">
           <h2 id="part" className="font-display text-xl font-semibold">Escolha seus números</h2>
-          <div className="mt-4 grid grid-cols-2 rounded-xl border border-ink-line bg-ink-3 p-1">
+          <div className="seg mt-4 grid-cols-2">
             {(["random", "manual"] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={`min-h-[44px] rounded-lg text-sm font-semibold transition ${mode === m ? "bg-gold-grad text-ink" : "text-mute"}`}>
+              <button key={m} onClick={() => setMode(m)} className={`seg-btn ${mode === m ? "seg-on" : ""}`}>
                 {m === "random" ? "Aleatórios" : "Escolher na grade"}
               </button>
             ))}
@@ -179,7 +179,7 @@ export default function RaffleDetail() {
             <div className="mt-4">
               <div className="grid grid-cols-4 gap-2">
                 {QUICK.map((n) => (
-                  <button key={n} disabled={n > maxQ} onClick={() => { setQty(n); setCustom(""); }} className={`min-h-[56px] rounded-xl border text-lg font-bold transition disabled:opacity-30 ${qty === n && !custom ? "border-gold bg-gold/15 text-gold-light" : "border-ink-line bg-ink-3"}`}>+{n}</button>
+                  <button key={n} disabled={n > maxQ} onClick={() => { setQty(n); setCustom(""); }} className={`min-h-[56px] rounded-2xl border text-lg font-bold backdrop-blur-xl transition disabled:opacity-30 ${qty === n && !custom ? "border-white/35 bg-white/[0.16] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]" : "border-white/10 bg-white/[0.05] text-white/80"}`}>+{n}</button>
                 ))}
               </div>
               <label className="label mt-4" htmlFor="custom">Quantidade personalizada (máx. {maxQ})</label>
@@ -218,8 +218,8 @@ export default function RaffleDetail() {
 
       {/* barra de compra */}
       {open && createPortal(
-        <div className="safe-bottom fixed inset-x-0 bottom-[60px] z-30 border-t border-gold/30 bg-ink-2/95 backdrop-blur-xl md:bottom-0">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="fixed inset-x-0 bottom-[84px] z-30 px-3 md:bottom-5" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+          <div className="bar-glass mx-auto flex max-w-md items-center gap-3 rounded-full border border-white/[0.12] py-2 pl-6 pr-2 shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_20px_40px_-10px_rgba(0,0,0,.9)]">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-mute">{count} número(s)</p>
               <p className="text-xl font-bold gold-text">{brl(total)}</p>
@@ -235,10 +235,10 @@ export default function RaffleDetail() {
           <div className="flex justify-between"><span className="text-mute">Rifa</span><span className="text-right font-semibold">{c.prize}</span></div>
           <div className="flex justify-between"><span className="text-mute">Números</span><span className="max-w-[60%] text-right font-mono">{mode === "manual" ? [...sel].sort((a, b) => a - b).map((n) => pad(n, c.total_numbers)).join(", ") : `${qty} aleatório(s)`}</span></div>
           <div className="flex justify-between"><span className="text-mute">Valor</span><span className="text-lg font-bold gold-text">{brl(total)}</span></div>
-          <p className="rounded-xl bg-ink-3 p-3 text-mute">Os números ficam reservados por 30 minutos enquanto você paga o Pix. Só viram seus depois da confirmação oficial do Mercado Pago.</p>
+          <p className="rounded-2xl border border-white/10 bg-white/[0.05] p-3 text-mute">Os números ficam reservados por 30 minutos enquanto você paga o Pix. Só viram seus depois da confirmação oficial do Mercado Pago.</p>
           {payReady === false && <ErrorBox message="Pagamento Pix pendente de configuração pelo administrador. As participações ficam bloqueadas até lá — nenhuma cobrança é simulada." />}
           {underAge && <ErrorBox message={`Esta rifa é só para maiores de ${c.min_age} anos.`} />}
-          <label className="flex items-start gap-3 rounded-xl border border-ink-line p-3">
+          <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#F7A823]" />
             <span>Tenho {c.min_age} anos ou mais e li e aceito o regulamento desta rifa e os termos de uso.</span>
           </label>

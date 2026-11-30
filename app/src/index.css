@@ -2,27 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Visual "vidro" estilo iPhone: superfícies translúcidas com desfoque, bordas finas iluminadas,
+   botões de vidro com reflexo, barra de abas flutuante. */
+
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; background: #090909; }
-  body { min-height: 100dvh; overscroll-behavior-y: none; }
-  :focus-visible { outline: 2px solid #F7A823; outline-offset: 2px; }
+  html { -webkit-tap-highlight-color: transparent; background: #050505; }
+  body {
+    min-height: 100dvh; overscroll-behavior-y: none;
+    font-feature-settings: "ss01", "cv11";
+    letter-spacing: -0.011em;
+    background:
+      radial-gradient(60rem 40rem at 85% -10%, rgba(255,122,0,.22), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 30%, rgba(247,168,35,.12), transparent 60%),
+      radial-gradient(60rem 50rem at 50% 120%, rgba(226,98,11,.16), transparent 60%),
+      #050505;
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { letter-spacing: -0.025em; }
+  :focus-visible { outline: 2px solid rgba(255,200,120,.9); outline-offset: 2px; }
   input, select, textarea { font-size: 16px; }
   ::selection { background: #F7A823; color: #090909; }
 }
 
 @layer components {
   .safe-top { padding-top: env(safe-area-inset-top); }
-  .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 0px); }
-  .card { @apply rounded-2xl border border-ink-line bg-ink-2 shadow-card; }
-  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-gold { @apply btn bg-gold-grad text-ink shadow-gold hover:brightness-110; }
-  .btn-ghost { @apply btn border border-ink-line bg-ink-3 text-white hover:border-gold/50; }
-  .btn-sm { @apply min-h-[38px] rounded-lg px-3 text-sm; }
-  .input { @apply w-full min-h-[48px] rounded-xl border border-ink-line bg-ink-3 px-4 text-white placeholder:text-mute/60 focus:border-gold focus:outline-none; }
-  .label { @apply mb-1.5 block text-sm font-medium text-mute; }
-  .chip { @apply inline-flex min-h-[36px] items-center rounded-full border border-ink-line bg-ink-3 px-4 text-sm text-mute transition; }
-  .chip-on { @apply border-gold bg-gold/10 text-gold-light; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* superfícies de vidro */
+  .glass {
+    @apply border border-white/[0.09] bg-white/[0.055] backdrop-blur-2xl backdrop-saturate-150;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px -18px rgba(0,0,0,.85);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+  }
+  /* barras do sistema (topo e abas): vidro mais denso, legível sobre qualquer conteúdo */
+  .bar-glass {
+    background: rgba(16,12,9,.8);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+  }
+  .card { @apply glass rounded-[26px]; }
+
+  /* botões */
+  .btn {
+    @apply relative inline-flex min-h-[50px] items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-semibold
+      transition duration-200 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  /* botão de vidro âmbar (principal) */
+  .btn-gold {
+    @apply btn border border-white/35 text-white backdrop-blur-xl;
+    background: linear-gradient(180deg, rgba(255,214,140,.92) 0%, rgba(255,160,40,.88) 50%, rgba(240,110,10,.9) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -10px 18px rgba(170,60,0,.28), 0 12px 32px -8px rgba(255,122,0,.7);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    text-shadow: 0 1px 2px rgba(120,40,0,.45);
+  }
+  .btn-gold::before {
+    content: ""; position: absolute; inset: 1px 1px 52% 1px; border-radius: 9999px 9999px 40% 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none;
+  }
+  .btn-gold:hover { filter: brightness(1.08); }
+  /* botão de vidro neutro */
+  .btn-ghost {
+    @apply btn border border-white/20 bg-white/[0.08] text-white backdrop-blur-xl hover:bg-white/[0.12];
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 24px -12px rgba(0,0,0,.8);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  .btn-sm { @apply min-h-[38px] px-4 text-sm; }
+
+  /* campos */
+  .input {
+    @apply w-full min-h-[50px] rounded-2xl border border-white/10 bg-white/[0.06] px-4 text-white backdrop-blur-xl
+      placeholder:text-white/35 focus:border-white/30 focus:bg-white/[0.09] focus:outline-none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-white/55; }
+
+  /* pílulas */
+  .chip {
+    @apply inline-flex min-h-[36px] items-center rounded-full border border-white/10 bg-white/[0.06] px-4 text-sm text-white/70 backdrop-blur-xl transition;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .chip-on { @apply border-white/30 bg-white/[0.16] text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+
+  /* controle segmentado estilo iOS */
+  .seg { @apply glass grid rounded-full p-1; }
+  .seg-btn { @apply min-h-[40px] rounded-full text-sm font-semibold text-white/60 transition; }
+  .seg-on { @apply bg-white/[0.16] text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 14px -6px rgba(0,0,0,.6); }
+
+  /* selo âmbar de vidro */
+  .pill-gold {
+    @apply rounded-full border border-white/30 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md;
+    background: linear-gradient(180deg, rgba(255,190,90,.55), rgba(226,98,11,.5));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+  }
+
   .gold-text { @apply bg-gold-grad bg-clip-text text-transparent; }
-  .skeleton { background: linear-gradient(90deg,#141414 25%,#1f1f1f 50%,#141414 75%); background-size: 200% 100%; @apply animate-shimmer rounded-xl; }
+  .skeleton { background: linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%); background-size: 200% 100%; @apply animate-shimmer rounded-[26px]; }
   .prose-rp p { @apply mb-3 leading-relaxed text-mute; }
 }

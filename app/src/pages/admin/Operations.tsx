@@ -19,10 +19,10 @@ export function Customers() {
       <PageHeader title="Clientes" right={<span className="text-sm text-mute">{list.length}</span>} />
       <input className="input mb-4" placeholder="Buscar por nome, e-mail, CPF ou telefone" value={q} onChange={(e) => setQ(e.target.value)} />
       {!shown.length ? <Empty icon="user" title="Nenhum cliente encontrado" /> : (
-        <div className="card divide-y divide-ink-line">
+        <div className="card divide-y divide-white/[0.07]">
           {shown.slice(0, 300).map((p) => (
-            <Link key={p.id} to={`/admin/clientes/${p.id}`} className="flex items-center gap-3 p-4 hover:bg-ink-3">
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-ink-3 font-semibold text-gold">{p.full_name[0]}</div>
+            <Link key={p.id} to={`/admin/clientes/${p.id}`} className="flex items-center gap-3 p-4 hover:bg-white/[0.06]">
+              <div className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] font-semibold text-gold">{p.full_name[0]}</div>
               <div className="min-w-0 flex-1"><p className="truncate font-semibold">{p.full_name} {p.role === "admin" && <span className="ml-1 text-xs text-gold-light">admin</span>}</p><p className="truncate text-xs text-mute">{p.email} · {maskPhone(p.phone)}</p></div>
               <span className="text-xs text-mute">{dateShort(p.created_at)}</span>
             </Link>
@@ -61,7 +61,7 @@ export function CustomerDetail() {
       </div>
       <p className="mb-2 mt-6 font-semibold">Participações</p>
       {!orders.length ? <Empty title="Sem pedidos" /> : (
-        <div className="card divide-y divide-ink-line">
+        <div className="card divide-y divide-white/[0.07]">
           {orders.map((o) => (
             <div key={o.id} className="flex items-center gap-3 p-4 text-sm">
               <div className="min-w-0 flex-1"><p className="truncate">{o.campaigns?.title}</p><p className="font-mono text-xs text-mute">{o.code} · {o.numbers.map((n) => pad(n, o.campaigns?.total_numbers ?? 100)).join(" ")}</p></div>
@@ -170,7 +170,7 @@ export function Finance() {
         <div className="card mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-xs text-mute"><tr><th className="p-3">Pedido</th><th className="p-3">Cliente</th><th className="p-3">Cobrança MP</th><th className="p-3 text-right">Valor</th><th className="p-3">Status</th><th className="p-3"></th></tr></thead>
-            <tbody className="divide-y divide-ink-line">
+            <tbody className="divide-y divide-white/[0.07]">
               {shown.slice(0, 500).map((o) => { const p = people.get(o.user_id); const pay = pays.get(o.id); return (
                 <tr key={o.id}>
                   <td className="p-3"><p className="font-mono">{o.code}</p><p className="text-xs text-mute">{o.campaigns?.title} · {dateTime(o.created_at)}</p></td>
@@ -273,7 +273,7 @@ export function Draws() {
       )}
       <Sheet open={confirm} onClose={() => !busy && setConfirm(false)} title="Confirmar apuração">
         <p className="text-sm text-mute">Campanha <b className="text-white">{pick?.title}</b>, concurso {contest} de {cdate && dateShort(cdate + "T12:00:00")}. Prêmios: <span className="font-mono text-white">{res.join(" · ")}</span>.</p>
-        <p className="mt-3 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">Esta ação é definitiva: o resultado não pode ser editado nem apagado depois. Confira os números no site oficial da Caixa.</p>
+        <p className="mt-3 rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">Esta ação é definitiva: o resultado não pode ser editado nem apagado depois. Confira os números no site oficial da Caixa.</p>
         <button className="btn-gold mt-4 w-full" onClick={run} disabled={busy}>{busy ? "Apurando…" : "Registrar resultado"}</button>
       </Sheet>
     </div>
@@ -316,7 +316,7 @@ export function Support() {
               <div className="flex items-center justify-between gap-2"><p className="font-semibold">{t.subject}</p><StatusBadge status={t.status} /></div>
               <p className="text-xs text-mute"><Link to={`/admin/clientes/${t.user_id}`} className="hover:text-gold-light">{p?.full_name}</Link> · {p?.email} · {dateTime(t.created_at)}</p>
               <p className="mt-2 whitespace-pre-line">{t.message}</p>
-              {t.admin_reply && <p className="mt-2 rounded-lg bg-ink-3 p-2 text-mute">Resposta: {t.admin_reply}</p>}
+              {t.admin_reply && <p className="mt-2 rounded-lg bg-white/[0.06] p-2 text-mute">Resposta: {t.admin_reply}</p>}
               {t.status !== "closed" && (
                 <form onSubmit={(e) => send(t, e)} className="mt-3 flex gap-2">
                   <input className="input" placeholder="Escreva a resposta" value={reply[t.id] ?? ""} onChange={(e) => setReply({ ...reply, [t.id]: e.target.value })} />
@@ -342,7 +342,7 @@ export function Audit() {
       <PageHeader title="Auditoria" />
       <p className="mb-3 text-sm text-mute">Registro imutável de ações: campanhas, reservas, pagamentos, estornos e sorteios.</p>
       {!list.length ? <Empty icon="shield" title="Sem registros" /> : (
-        <div className="card divide-y divide-ink-line font-mono text-xs">
+        <div className="card divide-y divide-white/[0.07] font-mono text-xs">
           {list.map((a) => (
             <div key={a.id} className="p-3"><span className="text-mute">{dateTime(a.created_at)}</span> · <span className="text-gold-light">{a.action}</span> · {a.entity} {a.entity_id?.slice(0, 8)}
               {a.data && <span className="block break-all text-mute">{JSON.stringify(a.data).slice(0, 240)}</span>}</div>
@@ -387,7 +387,7 @@ export function Settings() {
           <li>Copie o <b>Access Token de produção</b> e cadastre no Supabase como segredo <code>MP_ACCESS_TOKEN</code>.</li>
           <li>Em Webhooks, cadastre a URL abaixo com o evento <b>Pagamentos</b> e copie a assinatura secreta para o segredo <code>MP_WEBHOOK_SECRET</code>.</li>
         </ol>
-        <div className="break-all rounded-xl bg-ink-3 p-3 font-mono text-xs">{hook}</div>
+        <div className="break-all rounded-2xl bg-white/[0.06] p-3 font-mono text-xs">{hook}</div>
         <p className="text-xs text-mute">Por segurança, os segredos nunca passam pelo navegador: são cadastrados direto no painel do Supabase (Edge Functions → Secrets).</p>
       </div>
     </div>

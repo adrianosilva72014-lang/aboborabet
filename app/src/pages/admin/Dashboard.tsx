@@ -74,7 +74,7 @@ export default function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">
           <div className="flex items-center justify-between p-4"><p className="font-semibold">Últimas transações</p><Link to="/admin/financeiro" className="text-sm text-gold-light">Ver todas</Link></div>
-          <div className="divide-y divide-ink-line border-t border-ink-line">
+          <div className="divide-y divide-white/[0.07] border-t border-white/10">
             {orders.length ? orders.map((o) => (
               <div key={o.id} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0 flex-1"><p className="truncate">{o.campaigns?.title}</p><p className="text-xs text-mute">{o.code} · {dateTime(o.created_at)}</p></div>
@@ -85,9 +85,9 @@ export default function Dashboard() {
         </div>
         <div className="card">
           <div className="flex items-center justify-between p-4"><p className="font-semibold">Campanhas</p><Link to="/admin/campanhas/nova" className="text-sm text-gold-light">+ Nova</Link></div>
-          <div className="divide-y divide-ink-line border-t border-ink-line">
+          <div className="divide-y divide-white/[0.07] border-t border-white/10">
             {camps.length ? camps.map((c) => (
-              <Link key={c.id} to={`/admin/campanhas/${c.id}`} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-ink-3">
+              <Link key={c.id} to={`/admin/campanhas/${c.id}`} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-white/[0.06]">
                 <div className="min-w-0 flex-1"><p className="truncate">{c.title}</p><p className="text-xs text-mute">{c.sold_count}/{c.total_numbers} vendidos · sorteio {dateShort(c.draw_date)}</p></div>
                 <StatusBadge status={c.status} />
               </Link>
