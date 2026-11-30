@@ -31,7 +31,7 @@ export default function NumberGrid({ total, taken, selected, onToggle, disabled,
       : st === "sold" ? "cursor-not-allowed border-bad/30 bg-bad/15 text-red-300/60 line-through decoration-1"
       : st === "reserved" ? "cursor-not-allowed border-warn/40 bg-warn/15 text-warn/80"
       : sel ? "border-white/40 bg-gold-grad font-bold text-ink shadow-gold scale-[1.04]"
-      : "border-ok/25 bg-ok/[0.08] text-green-200 backdrop-blur hover:border-ok/60";
+      : "border-ok/25 bg-ok/[0.08] text-green-200 hover:border-ok/60";
     cells.push(
       <button key={n} type="button" disabled={disabled || !!st} onClick={() => onToggle(n)} data-n={n}
         aria-pressed={sel} aria-label={`Número ${pad(n, total)}${st === "sold" ? ", vendido" : st === "reserved" ? ", reservado" : sel ? ", selecionado" : ", disponível"}`}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { Icon, PageLoader } from "./ui";
@@ -50,7 +51,7 @@ export default function Layout() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-36 pt-5 md:pb-16">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
       </main>
 
       {/* barra inferior (celular) */}

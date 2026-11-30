@@ -179,7 +179,7 @@ export default function RaffleDetail() {
             <div className="mt-4">
               <div className="grid grid-cols-4 gap-2">
                 {QUICK.map((n) => (
-                  <button key={n} disabled={n > maxQ} onClick={() => { setQty(n); setCustom(""); }} className={`min-h-[56px] rounded-2xl border text-lg font-bold backdrop-blur-xl transition disabled:opacity-30 ${qty === n && !custom ? "border-white/35 bg-white/[0.16] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]" : "border-white/10 bg-white/[0.05] text-white/80"}`}>+{n}</button>
+                  <button key={n} disabled={n > maxQ} onClick={() => { setQty(n); setCustom(""); }} className={`min-h-[56px] rounded-2xl border text-lg font-bold transition disabled:opacity-30 ${qty === n && !custom ? "border-white/35 bg-white/[0.16] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]" : "border-white/10 bg-white/[0.05] text-white/80"}`}>+{n}</button>
                 ))}
               </div>
               <label className="label mt-4" htmlFor="custom">Quantidade personalizada (máx. {maxQ})</label>

@@ -74,7 +74,7 @@ export function Empty({ icon = "ticket", title, text, action }: { icon?: string;
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-2xl border border-bad/30 bg-bad/10 p-4 text-sm text-red-200 backdrop-blur-xl">
+    <div role="alert" className="rounded-2xl border border-bad/30 bg-bad/10 p-4 text-sm text-red-200">
       {message}
       {onRetry && <button onClick={onRetry} className="ml-2 font-semibold text-white underline">Tentar de novo</button>}
     </div>

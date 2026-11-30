@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Icon } from "../../components/ui";
+import { Icon, PageLoader } from "../../components/ui";
 
 const TABS = [
   ["/admin", "chart", "Painel", true], ["/admin/campanhas", "ticket", "Campanhas"], ["/admin/clientes", "user", "Clientes"],
@@ -16,7 +17,7 @@ export default function AdminLayout() {
           <NavLink key={to} to={to} end={!!end} className={({ isActive }) => `chip shrink-0 gap-2 ${isActive ? "chip-on" : ""}`}><Icon name={icon} className="h-4 w-4" />{label}</NavLink>
         ))}
       </nav>
-      <Outlet />
+      <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
     </div>
   );
 }

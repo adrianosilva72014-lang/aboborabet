@@ -61,10 +61,10 @@ export default function Home() {
 
   return (
     <div className="animate-rise">
-      <p className="text-sm text-mute">{hello}{first ? `, ${first}` : ""}</p>
-      <h1 className="mt-0.5 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl">Concorra a prêmios <span className="gold-text">exclusivos</span></h1>
+      <p className="text-[13px] text-mute">{hello}{first ? `, ${first}` : ""}</p>
+      <h1 className="mt-0.5 font-display text-[22px] font-bold leading-tight sm:text-3xl">Concorra a prêmios <span className="gold-text">exclusivos</span></h1>
 
-      <form onSubmit={(e) => { e.preventDefault(); nav(`/rifas?q=${encodeURIComponent(q)}`); }} className="relative mt-5">
+      <form onSubmit={(e) => { e.preventDefault(); nav(`/rifas?q=${encodeURIComponent(q)}`); }} className="relative mt-4">
         <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-mute" />
         <input value={q} onChange={(e) => setQ(e.target.value)} className="input pl-12" placeholder="Buscar prêmio, carro, iPhone…" aria-label="Buscar rifas" />
       </form>
@@ -82,9 +82,9 @@ export default function Home() {
         <div className="skeleton mt-6 h-72" />
       ) : groups.featured ? (
         <Link to={`/rifa/${groups.featured.slug}`} className="group relative mt-6 block overflow-hidden rounded-[32px] border border-white/15 shadow-[0_30px_60px_-20px_rgba(255,122,0,.35)]">
-          <CampaignImage src={groups.featured.images[0]} alt={groups.featured.prize} className="h-[440px] w-full transition duration-700 group-hover:scale-105 sm:h-[480px]" />
+          <CampaignImage src={groups.featured.images[0]} alt={groups.featured.prize} className="h-[400px] w-full sm:h-[460px]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-          <div className="absolute inset-x-3 bottom-3 rounded-[24px] border border-white/15 bg-black/35 p-4 backdrop-blur-2xl sm:inset-x-5 sm:bottom-5 sm:p-6" style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,.15)" }}>
+          <div className="bar-glass absolute inset-x-3 bottom-3 rounded-[24px] border border-white/15 p-4 sm:inset-x-5 sm:bottom-5 sm:p-6" style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,.15)" }}>
             <span className="pill-gold !px-3 !py-1 !text-xs">Em destaque</span>
             <h2 className="mt-3 max-w-xl font-display text-[30px] font-bold leading-[1.05] sm:text-5xl">{groups.featured.prize}</h2>
             <p className="mt-1 text-sm text-mute">Sorteio {dateShort(groups.featured.draw_date)} · {brl(groups.featured.price_cents)} por número</p>

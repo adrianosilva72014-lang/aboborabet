@@ -15,7 +15,7 @@ export default function CampaignCard({ c, wide = false }: { c: Campaign; wide?: 
     <article className={`card group overflow-hidden p-2 transition hover:border-white/20 ${wide ? "w-[82vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none" : ""}`}>
       <Link to={`/rifa/${c.slug}`} className="block">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
-          <CampaignImage src={c.images[0]} alt={c.prize} className="h-full w-full transition duration-500 group-hover:scale-105" />
+          <CampaignImage src={c.images[0]} alt={c.prize} className="h-full w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />
           <div className="absolute left-3 top-3 flex gap-2">
             {c.featured && <span className="pill-gold">Destaque</span>}
