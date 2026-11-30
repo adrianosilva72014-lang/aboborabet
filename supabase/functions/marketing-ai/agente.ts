@@ -44,9 +44,9 @@ async function exec(nome, i, membro) {
   switch (nome) {
     case "consultar_contexto": {
       const [an, canais, con, apr, camps] = await Promise.all([
-        db.from("mkt_anunciante").select("razao_social, licenca_spa_numero, licenca_spa_validade, autorizacao_meta, geos_permitidos, idade_minima").single(),
+        db.from("mkt_anunciante").select("razao_social, licenca_spa_numero, licenca_spa_validade, autorizacao_meta, certificacao_google, geos_permitidos, idade_minima").single(),
         db.from("mkt_canais").select("id, nome, tipo, integracao, aceita_apostas, requisitos, formatos").eq("ativo", true),
-        db.from("mkt_conexoes").select("canal_id, status"),
+        db.from("mkt_conexoes").select("canal_id, status").in("canal_id", ["meta", "google"]),
         db.from("mkt_aprendizados").select("categoria, texto, evidencia").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(30),
         db.from("mkt_campanhas").select("id, nome, categoria, canal_id, status, orcamento_diario, inicio, fim").order("criado_em", { ascending: false }).limit(15),
       ]);
@@ -55,7 +55,7 @@ async function exec(nome, i, membro) {
     case "avaliar_canais": {
       const [{ data: an }, { data: canais }, { data: con }] = await Promise.all([db.from("mkt_anunciante").select("*").single(), db.from("mkt_canais").select("*").eq("ativo", true), db.from("mkt_conexoes").select("*")]);
       const st = Object.fromEntries((con ?? []).map((c) => [c.canal_id, c.status]));
-      return (canais ?? []).map((c) => { const itens = avaliarCanal(c, an, i.categoria); return { canal: c.id, nome: c.nome, elegivel_agora: itens.every((x) => x.status === "ok"), bloqueios: itens.filter((x) => x.status !== "ok"), conexao: st[c.id] ?? "nao_conectado", integracao: c.integracao }; });
+      return (canais ?? []).map((c) => { const itens = avaliarCanal(c, an, i.categoria); return { canal: c.id, nome: c.nome, elegivel_agora: itens.every((x) => x.status === "ok"), bloqueios: itens.filter((x) => x.status !== "ok"), conexao: st[c.id] ?? "nao_conectado" }; });
     }
     case "criar_campanha": {
       const pub = { idade_min: 18, geos: ["BR"], ...(i.publico ?? {}) };
@@ -70,7 +70,8 @@ async function exec(nome, i, membro) {
       const campos = Object.fromEntries(Object.entries(i.campos ?? {}).filter(([k]) => permitidos.includes(k)));
       if (campos.publico) campos.publico.idade_min = Math.max(18, num(campos.publico.idade_min) || 18);
       const { data: c } = await db.from("mkt_campanhas").select("status").eq("id", i.campanha_id).single();
-      if (["ativa", "publicando"].includes(c?.status)) return { ok: false, erro: "Campanha publicada: alterações passam pelo gerente no painel" };
+      if (!c) return { ok: false, erro: "Campanha não encontrada" };
+      if (["ativa", "publicando", "pausada"].includes(c.status)) return { ok: false, erro: "Campanha já publicada: alterações passam pelo gerente no painel" };
       const { error } = await db.from("mkt_campanhas").update({ ...campos, status: "rascunho", conformidade: null, aprovado_por: null, aprovado_em: null }).eq("id", i.campanha_id);
       if (error) throw error;
       await historico(i.campanha_id, ator, "atualizar_campanha", campos);
@@ -84,20 +85,22 @@ async function exec(nome, i, membro) {
       const linhas = (i.itens ?? []).slice(0, 20).map((it, n) => {
         it.formato = google ? "search" : (["feed", "stories", "reels"].includes(it.formato) ? it.formato : "feed");
         if (google) { it.titulo = it.titulo?.slice(0, 30); it.descricao = (it.descricao || it.texto_principal)?.slice(0, 90); it.titulos_extras = (it.titulos_extras ?? []).map((t) => String(t).slice(0, 30)).slice(0, 14); }
-        const svg = ["feed", "stories", "reels"].includes(it.formato) ? arteSVG({ formato: it.formato, titulo: it.titulo, texto: it.texto_principal, cta: it.cta || "Chamar no WhatsApp", selo: it.selo, estilo: it.estilo, avisos }) : null;
+        const svg = google ? null : arteSVG({ formato: it.formato, titulo: it.titulo, texto: it.texto_principal, cta: it.cta || "Chamar no WhatsApp", selo: it.selo, estilo: it.estilo, avisos });
         return { campanha_id: c.id, formato: it.formato, variante: it.variante ?? String.fromCharCode(65 + n), titulo: it.titulo, titulos_extras: it.titulos_extras ?? null, texto_principal: it.texto_principal, descricao: it.descricao, cta: it.cta, conceito_visual: it.conceito_visual, roteiro: it.roteiro, svg };
       });
       const { data, error } = await db.from("mkt_criativos").insert(linhas).select("id, formato, variante, titulo, texto_principal, descricao, cta, roteiro, svg");
       if (error) throw error;
-      await db.from("mkt_campanhas").update({ status: "rascunho" }).eq("id", c.id).in("status", ["aguardando_aprovacao", "aprovada", "reprovada_conformidade"]);
+      await db.from("mkt_campanhas").update({ status: "rascunho", conformidade: null, aprovado_por: null, aprovado_em: null }).eq("id", c.id).in("status", ["aguardando_aprovacao", "aprovada", "reprovada_conformidade"]);
       await historico(c.id, ator, "criar_criativos", { quantidade: data.length });
       return { ok: true, criativos: data.map((d) => { const t = checarTexto([d.titulo, d.texto_principal, d.descricao, d.cta, d.roteiro, d.svg ? "18+ jogue com responsabilidade" : ""].join(" "), c.categoria); return { id: d.id, formato: d.formato, variante: d.variante, arte_gerada: !!d.svg, alertas: t.problemas }; }) };
     }
     case "verificar_conformidade": return await verificarCampanha(i.campanha_id, ator);
     case "listar_campanhas": {
-      let q = db.from("mkt_campanhas").select("id, nome, categoria, canal_id, status, orcamento_diario, orcamento_total, inicio, fim, conformidade->falhas, conformidade->pendentes").order("criado_em", { ascending: false }).limit(30);
+      let q = db.from("mkt_campanhas").select("id, nome, categoria, canal_id, status, orcamento_diario, orcamento_total, inicio, fim").order("criado_em", { ascending: false }).limit(30);
       if (i.status) q = q.eq("status", i.status);
-      return (await q).data;
+      const { data, error } = await q;
+      if (error) throw error;
+      return data;
     }
     case "analisar_desempenho": {
       const d = await desempenho(i.dias ?? 30, i.campanha_id ?? null);

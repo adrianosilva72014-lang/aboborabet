@@ -1,5 +1,10 @@
 # Backend Supabase — AboboraBet Controle Pro
 
+## Robô Ultra Controle (assistente) — `assistente.ts`
+Executa tarefas da operação pelo painel (aba Robô Ultra): resumo, CRM, transferências, leitura do painel abobora777, marketing e campanhas.
+Instruções editáveis com versões (tabela `prompts`, nome `assistente`) + camada fixa no código.
+Ações sensíveis (ligar/desligar robô, aprovar/publicar/pausar/ativar campanha, enviar WhatsApp) viram `tarefas` pendentes e só executam com sessão **aal2** (código do Google Authenticator), uma única vez.
+
 ## marketing-ai (robô de tráfego pago)
 Função Edge `marketing-ai` (Deno). Campanhas que levam o cliente ao WhatsApp da empresa:
 - **Meta**: campanha de engajamento com botão "Enviar mensagem" (destino WhatsApp).

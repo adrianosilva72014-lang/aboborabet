@@ -25,14 +25,22 @@ export async function getConfig(chave, padrao) {
   return data?.valor ?? padrao;
 }
 
+// Valida o login (assinatura conferida pelo Supabase) e devolve o membro com o nível de segurança da sessão:
+// aal2 = entrou com o código do autenticador.
 export async function gerentePorJWT(req) {
   const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
   if (!token) return null;
   const { data } = await db.auth.getUser(token);
   if (!data?.user) return null;
   const { data: m } = await db.from("equipe").select("*").eq("id", data.user.id).maybeSingle();
-  return m && ["gerente", "admin"].includes(m.papel) ? m : null;
+  if (!m || !["gerente", "admin"].includes(m.papel)) return null;
+  let aal = "aal1";
+  try { aal = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal ?? "aal1"; } catch (_) { /* mantém aal1 */ }
+  return { ...m, aal, token };
 }
+
+export class ErroHttp extends Error { constructor(msg, status = 400, dados = null) { super(msg); this.status = status; this.dados = dados; } }
+export const exigirCodigo = (m) => { if (m?.aal !== "aal2") throw new ErroHttp("Confirme com o código do autenticador (Google Authenticator). Se ainda não ativou, vá em Segurança.", 403, { precisa_codigo: true }); };
 
 let segredoCron = null;
 export async function cronOk(req) {

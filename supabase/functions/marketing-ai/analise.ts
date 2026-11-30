@@ -22,9 +22,10 @@ function pValor(c1, n1, c2, n2) {
   const p = (c1 + c2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
   if (!se) return 1;
   const z = Math.abs(c1 / n1 - c2 / n2) / se;
+  if (z === 0) return 1;
   const t = 1 / (1 + 0.2316419 * z), d = 0.3989423 * Math.exp(-z * z / 2);
   const cauda = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return 2 * cauda;
+  return Math.min(1, Math.max(0, 2 * cauda));
 }
 
 export async function desempenho(dias = 30, campanhaId = null) {
@@ -49,14 +50,14 @@ export async function analisar(dias = 14) {
   const rec = (r) => recs.push({ ...r, chave: `${r.tipo}:${r.campanha_id ?? ""}:${r.criativo_id ?? ""}:${r.sub ?? ""}:${semana}` });
   if (!d.linhas) return { ok: true, mensagem: "Sem métricas no período: importe resultados (CSV) ou conecte Meta/Google para sincronizar.", recomendacoes: 0 };
 
-  const cpaMedio = div(d.total.gasto, d.total.conversoes), roasMedio = d.total.roas;
+  const cpaMedio = div(d.total.gasto, d.total.conversoes);
   for (const c of d.porCampanha) {
     if (c.gasto >= 50 && c.cliques >= 50 && c.conversoes === 0)
-      rec({ tipo: "rastreamento", campanha_id: c.id, prioridade: "alta", titulo: `${c.nome}: gasto sem nenhuma conversão`, justificativa: `R$ ${c.gasto} gastos e ${c.cliques} cliques sem conversão registrada. Verifique o pixel/UTM e a página de destino antes de continuar investindo.`, dados: c });
+      rec({ tipo: "rastreamento", campanha_id: c.id, prioridade: "alta", titulo: `${c.nome}: gasto sem nenhuma conversa iniciada`, justificativa: `R$ ${c.gasto} gastos e ${c.cliques} cliques sem conversa registrada. Verifique se o botão leva ao WhatsApp certo e se a métrica de conversas está sendo medida antes de continuar investindo.`, dados: c });
     if (cpaMedio && c.conversoes >= 3 && c.cpa > cpaMedio * 1.5)
-      rec({ tipo: "reduzir_orcamento", campanha_id: c.id, prioridade: "media", titulo: `${c.nome}: custo por aquisição ${Math.round((c.cpa / cpaMedio - 1) * 100)}% acima da média`, justificativa: `CPA R$ ${c.cpa} contra média geral R$ ${r2(cpaMedio)}. Reduzir orçamento ou revisar público/criativos.`, dados: { campanha: c, cpa_medio: r2(cpaMedio) } });
-    if (roasMedio && c.roas != null && c.conversoes >= 5 && c.roas >= roasMedio * 1.5 && c.roas > 1)
-      rec({ tipo: "aumentar_orcamento", campanha_id: c.id, prioridade: "media", titulo: `${c.nome}: retorno ${r2(c.roas)}x, acima da média`, justificativa: `ROAS ${r2(c.roas)} contra média ${roasMedio}. Oportunidade de escala gradual (até 20% por vez), respeitando os limites e com aprovação.`, dados: { campanha: c, roas_medio: roasMedio } });
+      rec({ tipo: "reduzir_orcamento", campanha_id: c.id, prioridade: "media", titulo: `${c.nome}: custo por conversa ${Math.round((c.cpa / cpaMedio - 1) * 100)}% acima da média`, justificativa: `Custo por conversa R$ ${c.cpa} contra média geral R$ ${r2(cpaMedio)}. Reduzir orçamento ou revisar público/criativos.`, dados: { campanha: c, cpa_medio: r2(cpaMedio) } });
+    if (cpaMedio && c.conversoes >= 5 && c.cpa <= cpaMedio * 0.7)
+      rec({ tipo: "aumentar_orcamento", campanha_id: c.id, prioridade: "media", titulo: `${c.nome}: conversas ${Math.round((1 - c.cpa / cpaMedio) * 100)}% mais baratas que a média`, justificativa: `Custo por conversa R$ ${c.cpa} contra média R$ ${r2(cpaMedio)}. Oportunidade de escala gradual (até 20% por vez), respeitando os limites e com aprovação.`, dados: { campanha: c, cpa_medio: r2(cpaMedio) } });
   }
   // criativos: CTR baixo, saturação, vencedor de teste A/B
   const porCamp = new Map();
@@ -73,13 +74,13 @@ export async function analisar(dias = 14) {
     const ordenados = lista.filter((x) => x.impressoes >= 500).sort((a, b) => (b.ctr ?? 0) - (a.ctr ?? 0));
     if (ordenados.length >= 2) {
       const [a, b] = ordenados, p = pValor(a.cliques, a.impressoes, b.cliques, b.impressoes);
-      if (p < 0.05) rec({ tipo: "teste_ab", campanha_id: campId, criativo_id: a.id, prioridade: "baixa", titulo: `Teste A/B: variante ${a.variante} vence (CTR ${a.ctr}% vs ${b.ctr}%)`, justificativa: `Diferença estatisticamente significativa (p=${r2(p)}). Concentrar verba na variante ${a.variante} e criar nova variação para testar contra ela.`, dados: { vencedor: a, segundo: b, p_valor: r2(p) } });
+      if (p < 0.05) rec({ tipo: "teste_ab", campanha_id: campId, criativo_id: a.id, prioridade: "baixa", titulo: `Teste A/B: variante ${a.variante} vence (CTR ${a.ctr}% vs ${b.ctr}%)`, justificativa: `Diferença estatisticamente significativa (p${p < 0.0001 ? " < 0,0001" : "=" + r2(p)}). Concentrar verba na variante ${a.variante} e criar nova variação para testar contra ela.`, dados: { vencedor: a, segundo: b, p_valor: p } });
     }
   }
   // públicos
   for (const s of d.porSegmento) {
     if (cpaMedio && s.conversoes >= 3 && s.cpa < cpaMedio * 0.7)
-      rec({ tipo: "publico", sub: s.segmento, campanha_id: s.campanha_id, prioridade: "baixa", titulo: `Público "${s.segmento}" converte melhor`, justificativa: `CPA R$ ${s.cpa} contra média R$ ${r2(cpaMedio)}. Criar conjunto dedicado a esse público.`, dados: s });
+      rec({ tipo: "publico", sub: s.segmento, campanha_id: s.campanha_id, prioridade: "baixa", titulo: `Público "${s.segmento}" converte melhor`, justificativa: `Custo por conversa R$ ${s.cpa} contra média R$ ${r2(cpaMedio)}. Criar conjunto dedicado a esse público.`, dados: s });
   }
   let novas = 0;
   for (const r of recs) {

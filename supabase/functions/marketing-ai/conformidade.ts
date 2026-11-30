@@ -43,7 +43,7 @@ export function avaliarCanal(canal, anunciante, categoria) {
   else itens.push({ id: "canal_aceita", titulo: `${canal.nome} aceita apostas`, status: "ok", detalhe: "Aceita com requisitos: " + (canal.requisitos ?? []).join("; ") });
   if (canal.id === "meta") {
     const s = anunciante.autorizacao_meta;
-    itens.push({ id: "meta_autorizacao", titulo: "Autorização da Meta para jogos e apostas", status: s === "aprovada" ? "ok" : s === "negada" ? "falha" : "falha", detalhe: s === "aprovada" ? "Aprovada" : `Situação: ${s}. Solicite em Business Suite → Autorizações e verificações` });
+    itens.push({ id: "meta_autorizacao", titulo: "Autorização da Meta para jogos e apostas", status: s === "aprovada" ? "ok" : "falha", detalhe: s === "aprovada" ? "Aprovada" : `Situação: ${s}. Solicite em Business Suite → Autorizações e verificações` });
   }
   if (canal.id === "google") {
     const s = anunciante.certificacao_google;
@@ -75,7 +75,7 @@ export async function verificarCampanha(campanhaId, ator = "sistema") {
   // Licença (apostas para o consumidor) e destino WhatsApp
   if (c.categoria === "apostas_b2c") {
     const licOk = !!an.licenca_spa_numero && !!an.licenca_spa_validade && an.licenca_spa_validade >= hoje;
-    add("licenca", "Autorização SPA/Ministério da Fazenda válida", licOk, an.licenca_spa_numero ? `Nº ${an.licenca_spa_numero}, validade ${an.licenca_spa_validade ?? "não informada"}` : "Licença não cadastrada no perfil do anunciante (a Meta exige prova de licença para anúncios de apostas)");
+    add("licenca", "Autorização SPA/Ministério da Fazenda válida", licOk, an.licenca_spa_numero ? `Nº ${an.licenca_spa_numero}, validade ${an.licenca_spa_validade ?? "não informada"}` : "Licença não cadastrada no perfil do anunciante (Meta e Google exigem prova de licença para anúncios de apostas)");
     if (licOk && c.fim) add("licenca_periodo", "Licença válida durante toda a campanha", c.fim <= an.licenca_spa_validade, `Campanha termina em ${c.fim}; licença vale até ${an.licenca_spa_validade}`);
   }
   if (c.canal_id === "google") {
@@ -95,6 +95,7 @@ export async function verificarCampanha(campanhaId, ator = "sistema") {
 
   // Orçamento e período
   add("orcamento_definido", "Orçamento definido", num(c.orcamento_diario) > 0 || num(c.orcamento_total) > 0, `Diário R$ ${c.orcamento_diario ?? "-"} · Total R$ ${c.orcamento_total ?? "-"}`);
+  if (c.canal_id === "google") add("orcamento_diario_google", "Orçamento diário definido (Google)", num(c.orcamento_diario) > 0, "O Google trabalha com orçamento diário");
   if (num(c.orcamento_diario) > 0) add("limite_diario", "Dentro do limite diário configurado", num(c.orcamento_diario) <= maxDia, `R$ ${c.orcamento_diario} de no máximo R$ ${maxDia}`);
   if (num(c.orcamento_total) > 0) add("limite_total", "Dentro do limite total configurado", num(c.orcamento_total) <= maxTotal, `R$ ${c.orcamento_total} de no máximo R$ ${maxTotal}`);
   add("periodo", "Período válido", !!c.inicio && !!c.fim && c.fim >= c.inicio && c.fim >= hoje, `${c.inicio ?? "?"} a ${c.fim ?? "?"}`);
@@ -106,8 +107,9 @@ export async function verificarCampanha(campanhaId, ator = "sistema") {
     const t = checarTexto(textoDoCriativo(cr), c.categoria);
     const prob = [...t.problemas];
     if (t.falta18 && cr.formato !== "search") prob.push("falta aviso 18+");
-    if (t.faltaJR && !["search"].includes(cr.formato)) prob.push("falta aviso de jogo responsável");
-    if (canal?.formatos?.length && !canal.formatos.includes(cr.formato) && cr.formato !== "landing") prob.push(`formato ${cr.formato} não é usado em ${canal.nome}`);
+    if (t.faltaJR && cr.formato !== "search") prob.push("falta aviso de jogo responsável");
+    if (canal?.formatos?.length && !canal.formatos.includes(cr.formato)) prob.push(`formato ${cr.formato} não é usado em ${canal.nome}`);
+    if (cr.formato === "search" && (String(cr.titulo ?? "").length > 30 || String(cr.descricao ?? "").length > 90)) prob.push("título acima de 30 ou descrição acima de 90 caracteres");
     const conf = { ok: !prob.length, problemas: prob, verificado_em: new Date().toISOString() };
     await db.from("mkt_criativos").update({ conformidade: conf }).eq("id", cr.id);
     add(`criativo_${cr.id}`, `Criativo ${cr.formato} ${cr.variante}${cr.titulo ? ` – ${cr.titulo}` : ""}`, !prob.length, prob.length ? prob.join("; ") : "Sem termos proibidos e com avisos obrigatórios");
