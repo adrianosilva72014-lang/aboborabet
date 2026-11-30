@@ -138,14 +138,56 @@ async function inicio() {
   <section class="grid">
    ${[["Conversas hoje", r.conversas_ativas], ["Mensagens recebidas", r.mensagens_recebidas], ["Respostas do robô", r.mensagens_robo], ["Novos contatos", r.contatos_novos], ["Pedindo humano", r.transferencias_abertas], ["Follow-ups pendentes", r.followups_pendentes], ["Melhorias p/ aprovar", r.sugestoes_pendentes], ["Erros abertos", r.erros_abertos]].map(([l, n]) => `<div class="card kpi"><div class="n">${esc(n ?? 0)}</div><div class="l">${l}</div></div>`).join("")}
   </section>
-  <section class="card"><h3>Integrações</h3>
-   <div id="integ"><span class="mut">Verificando…</span></div>
-   <p class="mut">Itens em vermelho precisam de chaves nos Secrets do Supabase (Edge Functions → Secrets). Endereço do webhook para a Meta:<br><code>${FN}</code></p></section>`;
+  <section class="card"><div class="linha"><h3 style="margin:0">O que falta para funcionar tudo</h3>${ger() ? `<button class="mini sec" id="vwh" style="margin-left:auto">Dados do webhook (Meta)</button>` : ""}</div>
+   <div id="integ" style="margin-top:10px"><span class="mut">Verificando…</span></div>
+   <p class="mut">Chaves vão em Supabase → Edge Functions → Secrets. Depois de cadastrar, volte aqui: a lista atualiza sozinha.</p></section>`;
+  if (ger()) $("#vwh").onclick = dadosWebhook;
   if (ger()) $("#sw").onclick = async () => { if (await sensivel(on ? "Confirme para desligar o funcionário" : "Confirme para ligar o funcionário", () => sb.from("config").update({ valor: !on, atualizado_em: new Date().toISOString(), atualizado_por: me.id }).eq("chave", "robo_ativo").select())) aviso(!on ? "Funcionário ligado" : "Funcionário desligado"); inicio(); };
   $("#m").insertAdjacentHTML("afterbegin", `${nv.nextLevel !== "aal2" ? `<div class="card" style="border-color:var(--lar)"><div class="linha"><strong>Ative o autenticador</strong><span class="mut">Proteja o painel com o código do Google Authenticator.</span><button class="mini" style="margin-left:auto" onclick="location.hash='seguranca'">Ativar</button></div></div>` : ""}
   ${ger() ? `<div class="grid"><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.hash='robo'"><strong style="font-size:18px">🤖 Robô Ultra Controle</strong><div class="mut">Peça tarefas em português e aprove as sensíveis com o código</div></button><button class="card" style="text-align:left;color:var(--ink);border-radius:24px;padding:16px;min-height:auto" onclick="location.href='marketing.html'"><strong style="font-size:18px">📣 Marketing AI</strong><div class="mut">Campanhas Meta e Google para o WhatsApp</div></button></div>` : ""}`);
-  statusRobo.then((st) => { const el = $("#integ"); if (!el) return; const cf = st?.configurado || {};
-    el.innerHTML = st ? item(st.online, "Robô online") + item(cf.whatsapp, "WhatsApp API") + item(cf.assinatura_meta, "Assinatura Meta") + item(cf.verify_token, "Token webhook") + item(cf.claude, "Claude API") + item(cf.painel_abobora777, "Painel abobora777") : item(false, "Robô inacessível"); });
+  const extras = ger() ? Promise.all([
+    sb.from("mkt_anunciante").select("cnpj, licenca_spa_numero").maybeSingle(),
+    sb.from("config").select("valor").eq("chave", "mkt_whatsapp_numero").maybeSingle(),
+    sb.from("mkt_conexoes").select("canal_id, status").in("canal_id", ["meta", "google"]),
+  ]).catch(() => null) : Promise.resolve(null);
+  Promise.all([statusRobo, extras]).then(([st, ex]) => { const el = $("#integ"); if (!el) return; const cf = st?.configurado || {};
+    const lin = (ok, t, dica, ir) => `<div class="linha" style="padding:7px 0;border-bottom:1px solid var(--linha,rgba(127,127,127,.18))"><span class="tag ${ok ? "o" : "e"}" style="min-width:26px;text-align:center">${ok ? "✓" : "✗"}</span><div style="flex:1;min-width:0"><strong>${t}</strong>${ok ? "" : `<div class="mut" style="font-size:13px">${dica}</div>`}</div>${!ok && ir ? `<button class="mini" onclick="${ir}">Abrir</button>` : ""}</div>`;
+    if (!st) { el.innerHTML = item(false, "Robô inacessível agora — tente de novo em 1 minuto"); return; }
+    const an = ex?.[0]?.data || {}, zap = String(ex?.[1]?.data?.valor ?? "").replace(/\D/g, ""), con = Object.fromEntries((ex?.[2]?.data || []).map((c) => [c.canal_id, c.status]));
+    const itens = [
+      [nv.nextLevel === "aal2", "Autenticador (Google Authenticator)", "Grátis. Protege o painel e libera ligar o robô e aprovar campanhas.", "location.hash='seguranca'"],
+      [cf.claude, "Cérebro do robô (Claude API)", "Secret ANTHROPIC_API_KEY. Pago por uso — já configurado no modelo mais barato (Haiku) com cache."],
+      [cf.whatsapp && cf.assinatura_meta, "WhatsApp oficial (API Cloud da Meta)", "Secrets WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET. Responder clientes que chamaram é grátis."],
+      [cf.verify_token, "Token do webhook", "Gerado automaticamente."],
+      [cf.painel_abobora777, "Leitura do painel abobora777", "Secrets ABOBORA_EMAIL e ABOBORA_SENHA (de preferência um usuário só de leitura)."],
+      [!!(me.whatsapp || cf.alertas_admin), "Seu WhatsApp para alertas", "Cadastre seu número na aba Equipe (grátis).", "location.hash='equipe'"],
+    ];
+    if (ger()) itens.push(
+      [!!(an.cnpj && an.licenca_spa_numero), "Dados da empresa e licença SPA", "Obrigatório para anunciar apostas.", "location.href='marketing.html#conformidade'"],
+      [zap.length >= 12, "WhatsApp que vai nos anúncios", "Cadastre o número em Marketing → Conformidade.", "location.href='marketing.html#conformidade'"],
+      [con.meta === "conectado", "Meta Ads conectado", "Anúncios são pagos. Secrets META_ADS_* e depois Conectar.", "location.href='marketing.html#conexoes'"],
+      [con.google === "conectado", "Google Ads conectado", "Anúncios são pagos. Secrets GOOGLE_ADS_* e depois Conectar.", "location.href='marketing.html#conexoes'"]);
+    const ok = itens.filter((i) => i[0]).length;
+    el.innerHTML = `<div class="mut" style="margin-bottom:4px">${ok} de ${itens.length} prontos · IA: ${esc(st.modelo_ia || "-")}</div>` + itens.map((i) => lin(...i)).join(""); });
+}
+async function dadosWebhook() {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(FN + "/config-webhook", { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }).catch(() => null);
+  const d = r && r.ok ? await r.json() : null;
+  if (!d) return aviso("Não consegui buscar os dados do webhook agora", true);
+  const campo = (id, v) => `<div class="linha" style="gap:8px"><input id="${id}" readonly value="${esc(v)}" style="flex:1;min-width:0"><button class="mini" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value).then(()=>aviso('Copiado'))">Copiar</button></div>`;
+  abrir(`<h3>Configurar o WhatsApp na Meta</h3>
+   <ol style="padding-left:18px;line-height:1.5">
+    <li>Entre em <b>developers.facebook.com</b> → seu app → <b>WhatsApp → Configuração</b>.</li>
+    <li>Em <b>Webhook</b>, clique em Editar e cole:</li></ol>
+   <label>URL de retorno</label>${campo("wh-url", d.webhook_url)}
+   <label>Token de verificação</label>${campo("wh-tk", d.verify_token)}
+   <ol start="3" style="padding-left:18px;line-height:1.5">
+    <li>Clique em <b>Verificar e salvar</b>.</li>
+    <li>Em <b>Campos do webhook</b>, ative <b>${esc(d.campo)}</b>.</li>
+    <li>Copie o <b>token permanente</b>, o <b>ID do número</b> e a <b>chave secreta do app</b> e cadastre nos Secrets do Supabase como WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET.</li></ol>
+   <p class="mut">O token de verificação só serve para a Meta confirmar o endereço; não dá acesso a nada.</p>
+   <button onclick="fechar()">Fechar</button>`);
 }
 
 // ---------- CONVERSAS ----------
