@@ -1,0 +1,33 @@
+# Render Blueprint — site estático gratuito da FELLINAS RIFA
+services:
+  - type: web
+    name: fellinas-rifa
+    runtime: static
+    rootDir: app
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: VITE_SUPABASE_URL
+        value: https://byjcknmrprwiyswgklda.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY
+        value: sb_publishable_PhjRIMzFVNxgp6UniW8Spg_TTzFmPhQ
+      - key: VITE_PLATFORM_NAME
+        value: FELLINAS RIFA
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

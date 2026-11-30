@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; background: #090909; }
+  body { min-height: 100dvh; overscroll-behavior-y: none; }
+  :focus-visible { outline: 2px solid #D4AF37; outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+  ::selection { background: #D4AF37; color: #090909; }
+}
+
+@layer components {
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 0px); }
+  .card { @apply rounded-2xl border border-ink-line bg-ink-2 shadow-card; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply btn bg-gold-grad text-ink shadow-gold hover:brightness-110; }
+  .btn-ghost { @apply btn border border-ink-line bg-ink-3 text-white hover:border-gold/50; }
+  .btn-sm { @apply min-h-[38px] rounded-lg px-3 text-sm; }
+  .input { @apply w-full min-h-[48px] rounded-xl border border-ink-line bg-ink-3 px-4 text-white placeholder:text-mute/60 focus:border-gold focus:outline-none; }
+  .label { @apply mb-1.5 block text-sm font-medium text-mute; }
+  .chip { @apply inline-flex min-h-[36px] items-center rounded-full border border-ink-line bg-ink-3 px-4 text-sm text-mute transition; }
+  .chip-on { @apply border-gold bg-gold/10 text-gold-light; }
+  .gold-text { @apply bg-gold-grad bg-clip-text text-transparent; }
+  .skeleton { background: linear-gradient(90deg,#141414 25%,#1f1f1f 50%,#141414 75%); background-size: 200% 100%; @apply animate-shimmer rounded-xl; }
+  .prose-rp p { @apply mb-3 leading-relaxed text-mute; }
+}
