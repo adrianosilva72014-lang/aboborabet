@@ -13,11 +13,9 @@ const TABS = [
 export function Logo({ small = false }: { small?: boolean }) {
   const { platform } = useAuth();
   return (
-    <Link to="/" className="flex items-center gap-2" aria-label={platform.name}>
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-gold-grad text-ink shadow-gold">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M12 2l2.6 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.8z" /></svg>
-      </span>
-      {!small && <span className="font-display text-lg font-bold tracking-wide gold-text">{platform.name}</span>}
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={platform.name}>
+      <img src="/logo.png" alt="" className={small ? "h-8 w-auto" : "h-10 w-auto drop-shadow-[0_0_12px_rgba(255,122,0,.35)]"} />
+      <span className="hidden font-display text-lg font-bold tracking-wide gold-text sm:inline">{platform.name}</span>
     </Link>
   );
 }

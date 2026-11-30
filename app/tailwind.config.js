@@ -5,7 +5,8 @@ export default {
     extend: {
       colors: {
         ink: { DEFAULT: "#090909", 2: "#141414", 3: "#1c1c1c", line: "#262626" },
-        gold: { DEFAULT: "#D4AF37", light: "#F3D77A", deep: "#A8862A" },
+        gold: { DEFAULT: "#F7A823", light: "#FFD873", deep: "#E2620B" },
+        pumpkin: "#FF7A00",
         mute: "#A1A1AA",
         ok: "#22C55E",
         bad: "#EF4444",
@@ -17,10 +18,10 @@ export default {
       },
       boxShadow: {
         card: "0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px -12px rgba(0,0,0,.8)",
-        gold: "0 8px 24px -8px rgba(212,175,55,.45)",
+        gold: "0 8px 24px -8px rgba(255,122,0,.5)",
       },
       backgroundImage: {
-        "gold-grad": "linear-gradient(135deg,#F3D77A 0%,#D4AF37 45%,#A8862A 100%)",
+        "gold-grad": "linear-gradient(135deg,#FFE08A 0%,#F7A823 45%,#E2620B 100%)",
       },
       keyframes: {
         fill: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },

@@ -5,9 +5,9 @@
 @layer base {
   html { -webkit-tap-highlight-color: transparent; background: #090909; }
   body { min-height: 100dvh; overscroll-behavior-y: none; }
-  :focus-visible { outline: 2px solid #D4AF37; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid #F7A823; outline-offset: 2px; }
   input, select, textarea { font-size: 16px; }
-  ::selection { background: #D4AF37; color: #090909; }
+  ::selection { background: #F7A823; color: #090909; }
 }
 
 @layer components {

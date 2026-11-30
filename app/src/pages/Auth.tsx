@@ -5,13 +5,12 @@ import { useAuth } from "../lib/auth";
 import { CONFIG } from "../config";
 import { ageFrom, isValidCPF, maskCPF, maskPhone, onlyDigits } from "../lib/format";
 import { errorMessage } from "../lib/errors";
-import { Logo } from "../components/Layout";
 import { ErrorBox, Icon } from "../components/ui";
 
 function Shell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-md animate-rise py-4">
-      <div className="mb-6 flex justify-center"><Logo /></div>
+      <div className="mb-6 flex justify-center"><img src="/logo-grande.png" alt="Abóbora Rifa" className="h-24 w-auto drop-shadow-[0_0_18px_rgba(255,122,0,.4)]" /></div>
       <h1 className="text-center font-display text-3xl font-semibold">{title}</h1>
       {sub && <p className="mt-1 text-center text-sm text-mute">{sub}</p>}
       <div className="card mt-6 p-5 sm:p-6">{children}</div>
@@ -109,7 +108,7 @@ export function Register() {
         <div><label className="label" htmlFor="p1">Senha</label><PasswordInput id="p1" value={f.pw} onChange={(v) => setF({ ...f, pw: v })} autoComplete="new-password" /><p className="mt-1 text-xs text-mute">Mínimo 8 caracteres, com letras e números.</p></div>
         <div><label className="label" htmlFor="p2">Confirmar senha</label><PasswordInput id="p2" value={f.pw2} onChange={(v) => setF({ ...f, pw2: v })} autoComplete="new-password" /></div>
         <label className="flex items-start gap-3 text-sm text-mute">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#D4AF37]" />
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#F7A823]" />
           <span>Tenho 18 anos ou mais e aceito os <Link to="/termos" className="text-gold-light underline">termos de uso</Link> e a <Link to="/privacidade" className="text-gold-light underline">política de privacidade</Link>.</span>
         </label>
         {err && <ErrorBox message={err} />}

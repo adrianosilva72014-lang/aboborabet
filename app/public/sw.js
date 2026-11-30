@@ -1,6 +1,6 @@
 // Service worker do PWA: guarda só a "casca" do app. Dados, pagamentos e login sempre vão à rede.
-const CACHE = "fellinas-rifa-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "abobora-rifa-v1";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/logo.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

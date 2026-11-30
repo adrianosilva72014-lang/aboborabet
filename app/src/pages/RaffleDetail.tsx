@@ -239,7 +239,7 @@ export default function RaffleDetail() {
           {payReady === false && <ErrorBox message="Pagamento Pix pendente de configuração pelo administrador. As participações ficam bloqueadas até lá — nenhuma cobrança é simulada." />}
           {underAge && <ErrorBox message={`Esta rifa é só para maiores de ${c.min_age} anos.`} />}
           <label className="flex items-start gap-3 rounded-xl border border-ink-line p-3">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#D4AF37]" />
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#F7A823]" />
             <span>Tenho {c.min_age} anos ou mais e li e aceito o regulamento desta rifa e os termos de uso.</span>
           </label>
           {err && <ErrorBox message={err} />}

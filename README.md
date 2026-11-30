@@ -1,4 +1,4 @@
-# FELLINAS RIFA
+# ABÓBORA RIFA
 
 Plataforma de rifas online: app mobile-first (PWA instalável) preto e dourado, banco Supabase com RLS, Pix real pelo Mercado Pago e sorteio pela Loteria Federal com registro imutável.
 

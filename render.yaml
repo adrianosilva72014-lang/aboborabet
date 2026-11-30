@@ -1,7 +1,7 @@
-# Render Blueprint — site estático gratuito da FELLINAS RIFA
+# Render Blueprint — site estático gratuito da ABÓBORA RIFA
 services:
   - type: web
-    name: fellinas-rifa
+    name: abobora-rifa
     runtime: static
     rootDir: app
     buildCommand: npm install && npm run build
@@ -13,7 +13,7 @@ services:
       - key: VITE_SUPABASE_ANON_KEY
         value: sb_publishable_PhjRIMzFVNxgp6UniW8Spg_TTzFmPhQ
       - key: VITE_PLATFORM_NAME
-        value: FELLINAS RIFA
+        value: ABÓBORA RIFA
     headers:
       - path: /*
         name: X-Frame-Options

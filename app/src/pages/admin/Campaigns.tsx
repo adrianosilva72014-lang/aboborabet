@@ -214,10 +214,10 @@ export function CampaignEditor() {
             <p className="mt-1 text-xs text-mute">Mínimo de 200 caracteres. Revise o modelo com seu advogado e complete os campos entre colchetes.</p>
           </div>
           <label className="flex items-start gap-3 rounded-xl border border-gold/30 p-3 text-sm">
-            <input type="checkbox" checked={v.compliance} onChange={set("compliance")} className="mt-0.5 h-5 w-5 accent-[#D4AF37]" />
+            <input type="checkbox" checked={v.compliance} onChange={set("compliance")} className="mt-0.5 h-5 w-5 accent-[#F7A823]" />
             <span>Confirmo que esta campanha possui a autorização aplicável informada acima, que a modalidade de sorteio é legalmente permitida e que o regulamento foi revisado. Sem esta confirmação a campanha não pode ser publicada.</span>
           </label>
-          <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={v.featured} onChange={set("featured")} className="h-5 w-5 accent-[#D4AF37]" /> Destacar no banner da página inicial</label>
+          <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={v.featured} onChange={set("featured")} className="h-5 w-5 accent-[#F7A823]" /> Destacar no banner da página inicial</label>
         </section>
 
         {err && <ErrorBox message={err} />}
