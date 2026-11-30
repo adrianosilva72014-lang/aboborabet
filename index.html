@@ -79,15 +79,20 @@ function telaLogin(msg) {
   <div class="card"><h2>Entrar no painel</h2>${msg ? `<p class="mut">${esc(msg)}</p>` : ""}
   <form id="fl"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
   <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" minlength="8" required>
-  <div class="linha" style="margin-top:14px"><button type="submit">Entrar</button><button type="button" class="sec" id="cad">Criar conta</button></div></form>
+  <div class="linha" style="margin-top:14px"><button type="submit">Entrar</button><button type="button" class="sec" id="cad">Criar conta</button></div>
+  <p style="margin:12px 0 0"><a href="#" id="esq">Esqueci minha senha</a></p></form>
   <p class="mut">O primeiro cadastro vira administrador. Os próximos entram como pendentes até o admin liberar.</p></div></div>`;
   $("#fl").onsubmit = async (e) => { e.preventDefault(); const r = await sb.auth.signInWithPassword({ email: $("#em").value, password: $("#se").value }); if (r.error) aviso("Login recusado: " + r.error.message, true); else iniciar(); };
-  $("#cad").onclick = async () => { if (!$("#fl").reportValidity()) return; const r = await sb.auth.signUp({ email: $("#em").value, password: $("#se").value }); if (r.error) return aviso(r.error.message, true); if (!r.data.session) telaLogin("Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre."); else iniciar(); };
+  $("#esq").onclick = async (e) => { e.preventDefault(); const em = $("#em").value.trim(); if (!em || !$("#em").checkValidity()) { aviso("Digite seu e-mail no campo acima e toque de novo em Esqueci minha senha", true); $("#em").focus(); return; }
+    const r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    if (r.error) aviso(r.error.message, true); else telaLogin("Se o e-mail estiver cadastrado, enviamos um link para criar uma senha nova. Abra o link neste mesmo aparelho."); };
+  $("#cad").onclick = async () => { if (!$("#fl").reportValidity()) return; const r = await sb.auth.signUp({ email: $("#em").value, password: $("#se").value, options: { emailRedirectTo: location.origin + location.pathname } }); if (r.error) return aviso(r.error.message, true); if (!r.data.session) telaLogin("Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre."); else iniciar(); };
 }
 
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return telaLogin();
+  if (recuperando) return;
   if (!(await Seg.garantirLogin(sb, $("#app")))) return;
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
   if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
@@ -436,8 +441,22 @@ async function robo() {
 async function seguranca() { await Seg.painelSeguranca(sb, $("#m"), aviso); }
 
 window.addEventListener("hashchange", () => { const a = location.hash.slice(1); if (me && a && a !== aba) ir(a); });
-sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") telaLogin(); });
-iniciar();
+let recuperando = false;
+async function novaSenha() {
+  recuperando = true;
+  if (!(await Seg.garantirLogin(sb, $("#app")))) return; // quem tem autenticador confirma o código antes de trocar a senha
+  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img class="logo l-dia" width="640" height="202" decoding="async" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" width="640" height="202" decoding="async" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro">
+  <div class="card"><h2>Criar senha nova</h2><form id="fns"><label for="ns1">Senha nova</label><input id="ns1" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="ns2">Repita a senha</label><input id="ns2" type="password" autocomplete="new-password" minlength="8" required>
+  <div class="linha" style="margin-top:14px"><button type="submit">Salvar senha</button></div></form></div></div>`;
+  $("#fns").onsubmit = async (e) => { e.preventDefault();
+    if ($("#ns1").value !== $("#ns2").value) return aviso("As senhas não são iguais", true);
+    const r = await sb.auth.updateUser({ password: $("#ns1").value });
+    if (r.error) return aviso("Não foi possível trocar: " + r.error.message, true);
+    recuperando = false; history.replaceState(null, "", location.pathname); aviso("Senha trocada"); iniciar(); };
+}
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") telaLogin(); if (ev === "PASSWORD_RECOVERY") novaSenha(); });
+if (!/type=recovery/.test(location.hash)) iniciar(); // link de "esqueci a senha": espera o evento de recuperação
 }
 </script>
 </body>
