@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Marketing AI · AboboraBet</title>
+<link rel="icon" href="logo.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.prev{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.prev .card{padding:12px}
+.prev img{width:100%;border-radius:14px;display:block;background:#111}
+.busca{border:1px solid var(--borda);border-radius:14px;padding:12px;background:var(--campo)}
+.busca .u{color:var(--ok);font-size:13px}.busca .t{color:var(--azul);font-size:18px;margin:2px 0}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--borda)}
+.chk b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff}
+.chk .ok{background:var(--ok)}.chk .falha{background:var(--err)}.chk .pendente{background:#e6a100}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding:4px}
+.chat .b{max-width:88%}
+.sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.sug button{flex:none}
+.st-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"><div id="dlgc"></div></dialog>
+<div class="aviso" id="aviso"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL = "https://yvjifylaubvhdouurrsz.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl2amlmeWxhdWJ2aGRvdXVycnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDc4NjIsImV4cCI6MjExMTI4Mzg2Mn0.hEan8bA-sT83MEvljTFMZfSflCpbw32_eVhXaOMr3sc";
+const FN = SB_URL + "/functions/v1/marketing-ai";
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dt = (v) => v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "-";
+const brl = (v) => v == null ? "-" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const nf = (v) => v == null ? "-" : Number(v).toLocaleString("pt-BR");
+let me = null, aba = "painel", campAtual = null;
+
+// ---------- tema (igual ao painel principal) ----------
+const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const temaAtual = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+const botaoTema = () => `<button class="icone btema" aria-label="Mudar tema dia/noite">${temaAtual() === "light" ? LUA : SOL}</button>`;
+document.addEventListener("click", (e) => { if (!e.target.closest(".btema")) return; const n = temaAtual() === "light" ? "dark" : "light"; document.documentElement.dataset.theme = n; try { localStorage.setItem("tema", n); } catch (_) {} document.querySelectorAll(".btema").forEach((b) => { b.outerHTML = botaoTema(); }); });
+
+function aviso(t, erro) { const a = $("#aviso"); a.textContent = t; a.style.borderColor = erro ? "var(--err)" : "var(--our)"; a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", 5000); }
+function chk(r) { if (r.error) { aviso(r.error.message, true); throw r.error; } return r.data; }
+async function fn(rota, body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(FN + rota, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify(body ?? {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.erro || "Erro " + r.status); e.dados = j; throw e; }
+  return j;
+}
+function abrir(html) { $("#dlgc").innerHTML = html; $("#dlg").showModal(); }
+function fechar() { $("#dlg").close(); }
+const STATUS = { rascunho: ["Rascunho", ""], reprovada_conformidade: ["Reprovada na conformidade", "e"], aguardando_aprovacao: ["Aguardando aprovação", "a"], aprovada: ["Aprovada", "o"], publicando: ["Publicando", "a"], ativa: ["Ativa", "o"], pausada: ["Pausada", "l"], encerrada: ["Encerrada", ""], erro: ["Erro", "e"] };
+const tagStatus = (s) => `<span class="tag ${STATUS[s]?.[1] ?? ""}">${esc(STATUS[s]?.[0] ?? s)}</span>`;
+const CANAL = { meta: "Meta (Facebook/Instagram)", google: "Google Pesquisa" };
+
+// ---------- início ----------
+async function iniciar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = "index.html"; return; }
+  me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
+  if (!me || !["gerente", "admin"].includes(me.papel)) { $("#app").innerHTML = `<div class="login"><div class="card"><h2>Acesso restrito</h2><p>O Marketing AI é só para gerente ou administrador.</p><a href="index.html">Voltar ao painel</a></div></div>`; return; }
+  const ABAS = [["painel", "Painel"], ["robo", "Robô"], ["campanhas", "Campanhas"], ["criativos", "Criativos"], ["inteligencia", "Inteligência"], ["conexoes", "Conexões"], ["conformidade", "Conformidade"]];
+  $("#app").innerHTML = `<header class="topo"><div class="marca"><a href="index.html" aria-label="Voltar ao painel"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"></a><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><strong style="color:var(--lar)">Marketing AI</strong><br><a href="index.html">← painel</a></div></div></header>
+  <nav class="abas" id="abas">${ABAS.map(([k, t]) => `<button data-a="${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
+  $("#abas").onclick = (e) => { const b = e.target.closest("button"); if (b) ir(b.dataset.a); };
+  ir(location.hash.slice(1) || "painel");
+}
+function ir(a) {
+  const tabs = { painel, robo, campanhas, criativos, inteligencia, conexoes, conformidade };
+  if (!tabs[a]) a = "painel";
+  aba = a; if (location.hash.slice(1) !== a) history.replaceState(null, "", "#" + a);
+  document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("on", b.dataset.a === a));
+  const mm = $("#m"); mm.classList.remove("entra"); void mm.offsetWidth; mm.classList.add("entra");
+  mm.innerHTML = `<p class="mut">Carregando…</p>`; mm.onclick = null; mm.onchange = null;
+  tabs[a]().catch((e) => { mm.innerHTML = `<div class="card"><h3>Erro</h3><p>${esc(e.message)}</p></div>`; });
+}
+
+// ---------- PAINEL (dashboard) ----------
+async function painel() {
+  const [d, camps, recs] = await Promise.all([fn("/desempenho", { dias: 30 }), sb.from("mkt_campanhas").select("id,status,canal_id"), sb.from("mkt_recomendacoes").select("id", { count: "exact", head: true }).eq("status", "aberta")]);
+  const c = chk(camps), t = d.total;
+  const ativas = c.filter((x) => x.status === "ativa").length;
+  const k = [["Investimento (30 dias)", brl(t.gasto)], ["Campanhas ativas", ativas], ["Conversas no WhatsApp", nf(t.conversoes)], ["Custo por conversa", t.cpa != null ? brl(t.cpa) : "-"], ["Cliques", nf(t.cliques)], ["CTR", t.ctr != null ? t.ctr + "%" : "-"], ["Receita atribuída", brl(t.receita)], ["ROAS", t.roas ?? "-"]];
+  const mx = Math.max(1, ...d.porCanal.map((x) => x.gasto || 0));
+  $("#m").innerHTML = `<h2>Tráfego pago → WhatsApp</h2>
+  ${d.linhas ? "" : `<div class="card"><p><b>Ainda não há métricas reais.</b> Elas chegam sozinhas quando Meta/Google estiverem conectados e houver campanha publicada, ou você pode importar um CSV em Inteligência.</p></div>`}
+  <section class="grid">${k.map(([l, v]) => `<div class="card kpi"><div class="n">${esc(v)}</div><div class="l">${l}</div></div>`).join("")}</section>
+  <div class="grid"><div class="card"><h3>Desempenho por canal</h3>${d.porCanal.length ? d.porCanal.map((x) => `<div style="margin:8px 0"><div class="linha"><span>${esc(CANAL[x.canal] ?? x.canal)}</span><span class="mut" style="margin-left:auto">${brl(x.gasto)} · ${nf(x.conversoes)} conversas</span></div><div class="barra"><i style="width:${(x.gasto / mx) * 100}%"></i></div></div>`).join("") : `<p class="mut">Sem dados.</p>`}</div>
+  <div class="card"><h3>Situação</h3><p>${c.length} campanha(s) · ${c.filter((x) => x.status === "aguardando_aprovacao").length} aguardando aprovação · ${recs.count ?? 0} recomendação(ões) abertas</p><div class="linha"><button id="bnova">Pedir campanha ao robô</button><button class="sec" id="bver">Ver campanhas</button></div></div></div>`;
+  $("#bnova").onclick = () => ir("robo"); $("#bver").onclick = () => ir("campanhas");
+}
+
+// ---------- ROBÔ (chat com o agente) ----------
+async function robo() {
+  const hist = chk(await sb.from("mkt_chat").select("papel,conteudo,acoes,criado_em").eq("equipe_id", me.id).order("id", { ascending: false }).limit(40)).reverse();
+  const SUG = ["Crie uma campanha no Instagram para o próximo fim de semana, R$ 50 por dia, levando para o WhatsApp", "Crie 5 anúncios diferentes para Meta", "Prepare uma campanha no Google Pesquisa com botão do WhatsApp", "Analise minhas campanhas e diga o que melhorar", "Quais canais estão liberados para nós hoje?"];
+  $("#m").innerHTML = `<div class="card"><div class="linha"><h3 style="margin:0">Robô de tráfego pago</h3><span class="mut">prepara campanhas, criativos e análises — aprovar e publicar é com você</span></div>
+  <div class="chat" id="chat" style="margin-top:10px">${hist.map(bolha).join("") || `<p class="mut">Peça em linguagem natural. Exemplo: "Quero investir R$ 100 por dia levando gente para o WhatsApp".</p>`}</div>
+  <div class="sug" style="margin-top:10px">${SUG.map((s) => `<button class="sec mini" data-s="${esc(s)}">${esc(s.length > 48 ? s.slice(0, 46) + "…" : s)}</button>`).join("")}</div>
+  <form id="fc" class="linha" style="margin-top:8px"><textarea id="msg" style="min-height:56px;flex:1" placeholder="Escreva a ordem para o robô…" aria-label="Mensagem para o robô"></textarea><button id="benv">Enviar</button></form></div>`;
+  const ch = $("#chat"); ch.scrollTop = ch.scrollHeight;
+  $("#m").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) { $("#msg").value = b.dataset.s; $("#msg").focus(); } };
+  $("#fc").onsubmit = async (e) => {
+    e.preventDefault(); const t = $("#msg").value.trim(); if (!t) return;
+    ch.insertAdjacentHTML("beforeend", bolha({ papel: "user", conteudo: t }) + `<div class="b robo" id="pensando">Trabalhando… (criar campanha completa pode levar até 1 minuto)</div>`); ch.scrollTop = ch.scrollHeight;
+    $("#msg").value = ""; $("#benv").disabled = true;
+    try { const r = await fn("/chat", { mensagem: t }); $("#pensando").outerHTML = bolha({ papel: "assistant", conteudo: r.resposta, acoes: r.acoes }); }
+    catch (err) { $("#pensando").outerHTML = `<div class="b robo">⚠ ${esc(err.message)}</div>`; }
+    $("#benv").disabled = false; ch.scrollTop = ch.scrollHeight;
+  };
+}
+function bolha(m) {
+  const ac = (m.acoes || []).map((a) => `<span class="tag ${a.ok ? "o" : "e"}">${esc(a.ferramenta)}</span>`).join("");
+  return `<div class="b ${m.papel === "user" ? "humano" : "cliente"}">${esc(m.conteudo)}${ac ? `<span class="meta">${ac}</span>` : ""}</div>`;
+}
+
+// ---------- CAMPANHAS ----------
+async function campanhas() {
+  const cs = chk(await sb.from("mkt_campanhas").select("*").order("criado_em", { ascending: false }));
+  if (campAtual && cs.some((c) => c.id === campAtual)) return detalheCampanha(campAtual);
+  $("#m").innerHTML = `<div class="linha"><h2 style="margin:0">Campanhas</h2><button class="mini" id="bnovo" style="margin-left:auto">+ Nova manual</button></div>
+  <div style="margin-top:12px">${cs.map((c) => `<div class="card" style="cursor:pointer" data-c="${esc(c.id)}"><div class="linha"><strong>${esc(c.nome)}</strong>${tagStatus(c.status)}<span class="tag">${esc(CANAL[c.canal_id] ?? c.canal_id)}</span></div><div class="mut">${brl(c.orcamento_diario)}/dia · ${esc(c.inicio ?? "?")} a ${esc(c.fim ?? "?")} · criado por ${esc(c.criado_por)}</div></div>`).join("") || `<div class="card"><p class="mut">Nenhuma campanha ainda. Peça ao robô.</p></div>`}</div>`;
+  $("#m").onclick = (e) => { const c = e.target.closest("[data-c]"); if (c) { campAtual = c.dataset.c; detalheCampanha(campAtual); } };
+  $("#bnovo").onclick = () => abrir(`<h3>Nova campanha</h3><form id="fn"><label>Nome</label><input id="n_nome" required><label>Canal</label><select id="n_canal"><option value="meta">${CANAL.meta}</option><option value="google">${CANAL.google}</option></select><label>Categoria</label><select id="n_cat"><option value="apostas_b2c">Apostas (consumidor)</option><option value="b2b_plataforma">Venda da plataforma (B2B)</option><option value="institucional">Institucional</option></select><div class="linha" style="margin-top:12px"><button>Criar</button><button type="button" class="sec" id="fx">Cancelar</button></div></form>`) || ($("#fx").onclick = fechar, $("#fn").onsubmit = async (e) => { e.preventDefault(); const r = chk(await sb.from("mkt_campanhas").insert({ nome: $("#n_nome").value, canal_id: $("#n_canal").value, categoria: $("#n_cat").value, objetivo: "conversas_whatsapp", criado_por: me.nome || me.email }).select("id").single()); fechar(); campAtual = r.id; detalheCampanha(r.id); });
+}
+async function detalheCampanha(id) {
+  const [c, crs, hist] = await Promise.all([sb.from("mkt_campanhas").select("*").eq("id", id).single(), sb.from("mkt_criativos").select("id,formato,variante,titulo,status,conformidade").eq("campanha_id", id).neq("status", "arquivado"), sb.from("mkt_historico").select("*").eq("campanha_id", id).order("id", { ascending: false }).limit(30)]);
+  const cp = chk(c), cr = chk(crs), hs = chk(hist), pub = cp.publico || {}, conf = cp.conformidade;
+  const editavel = !["ativa", "pausada", "publicando"].includes(cp.status);
+  $("#m").innerHTML = `<div class="linha"><button class="sec mini" id="bvolta">← Campanhas</button><h2 style="margin:0">${esc(cp.nome)}</h2>${tagStatus(cp.status)}</div>
+  <div class="card" style="margin-top:12px"><div class="linha">
+    <button class="mini" id="bconf">Verificar conformidade</button>
+    ${cp.status === "aguardando_aprovacao" ? `<button class="mini" id="baprova">Aprovar</button>` : ""}
+    ${cp.status === "aprovada" ? `<button class="mini" id="bpub">Publicar (${CANAL[cp.canal_id] ?? cp.canal_id})</button>` : ""}
+    ${cp.status === "ativa" ? `<button class="mini sec" id="bpausa">Pausar</button>` : ""}${cp.status === "pausada" && cp.externo_id ? `<button class="mini" id="bativa">Ativar</button>` : ""}
+    <button class="mini sec" id="bdup">Duplicar</button><button class="mini sec" id="bcr">Ver criativos (${cr.length})</button></div>
+    ${cp.externo_id ? `<p class="mut">ID na plataforma: ${esc(cp.externo_id)}</p>` : ""}</div>
+  ${conf ? `<div class="card"><h3>Conformidade <span class="mut">${dt(cp.conformidade_em)} · ${conf.falhas} falha(s), ${conf.pendentes} pendente(s)</span></h3>${conf.itens.map((i) => `<div class="chk"><b class="${i.status}">${i.status === "ok" ? "✓" : i.status === "falha" ? "✕" : "!"}</b><div><div>${esc(i.titulo)}</div><div class="mut">${esc(i.detalhe)}</div></div></div>`).join("")}</div>` : ""}
+  <div class="card"><h3>Configuração</h3>${editavel ? "" : `<p class="mut">Campanha publicada: para mudar, pause e duplique.</p>`}
+  <form id="fcamp"><div class="grid" style="margin:0">
+   <div><label>Nome</label><input id="c_nome" value="${esc(cp.nome)}"></div>
+   <div><label>Canal</label><select id="c_canal"><option value="meta" ${cp.canal_id === "meta" ? "selected" : ""}>${CANAL.meta}</option><option value="google" ${cp.canal_id === "google" ? "selected" : ""}>${CANAL.google}</option></select></div>
+   <div><label>Orçamento diário (R$)</label><input id="c_od" type="number" step="0.01" min="0" value="${esc(cp.orcamento_diario)}"></div>
+   <div><label>Orçamento total (R$)</label><input id="c_ot" type="number" step="0.01" min="0" value="${esc(cp.orcamento_total)}"></div>
+   <div><label>Início</label><input id="c_ini" type="date" value="${esc(cp.inicio)}"></div><div><label>Fim</label><input id="c_fim" type="date" value="${esc(cp.fim)}"></div>
+   <div><label>Idade mínima</label><input id="c_idade" type="number" min="18" value="${esc(pub.idade_min ?? 18)}"></div>
+   <div><label>Site de destino (Google)</label><input id="c_url" type="url" value="${esc(cp.landing_url)}" placeholder="https://…"></div></div>
+   <label>Palavras-chave (Google, separadas por vírgula)</label><input id="c_kw" value="${esc((pub.palavras_chave || []).join(", "))}">
+   <label>Mensagem inicial no WhatsApp</label><input id="c_msg" value="${esc(cp.rastreamento?.mensagem_inicial ?? "")}" placeholder="Usa a mensagem padrão se vazio">
+   <label>Estratégia</label><textarea id="c_est">${esc(cp.estrategia)}</textarea>
+   ${editavel ? `<button style="margin-top:10px">Salvar (volta para rascunho)</button>` : ""}</form></div>
+  <div class="card"><h3>Histórico</h3>${hs.map((h) => `<div class="chk"><b class="ok" style="background:var(--azul)">•</b><div>${esc(h.acao)} <span class="mut">· ${esc(h.ator)} · ${dt(h.criado_em)}</span></div></div>`).join("") || `<p class="mut">Sem registros.</p>`}</div>`;
+  $("#bvolta").onclick = () => { campAtual = null; campanhas(); };
+  $("#bcr").onclick = () => ir("criativos");
+  $("#bconf").onclick = async () => { try { const r = await fn("/conformidade", { campanha_id: id }); aviso(r.aprovado ? "Sem falhas: enviada para aprovação" : `${r.falhas} falha(s) encontradas`, !r.aprovado); detalheCampanha(id); } catch (e) { aviso(e.message, true); } };
+  if ($("#baprova")) $("#baprova").onclick = async () => {
+    const pend = conf?.pendentes || 0;
+    if (pend) { abrir(`<h3>Confirmar aprovação</h3><p>Há ${pend} item(ns) pendente(s) de verificação manual. Confirma que verificou cada um?</p><div class="linha"><button id="sim">Verifiquei, aprovar</button><button class="sec" id="fx">Cancelar</button></div>`); $("#fx").onclick = fechar; $("#sim").onclick = async () => { fechar(); await aprovar(id, true); }; }
+    else await aprovar(id, false);
+  };
+  if ($("#bpub")) $("#bpub").onclick = () => { abrir(`<h3>Publicar campanha</h3><p>Ela será criada em <b>${esc(CANAL[cp.canal_id])}</b> ${"com o orçamento de " + brl(cp.orcamento_diario || cp.orcamento_total)}. Por segurança é criada <b>pausada</b> (configurável em Conformidade).</p><div class="linha"><button id="sim">Publicar</button><button class="sec" id="fx">Cancelar</button></div>`); $("#fx").onclick = fechar; $("#sim").onclick = async () => { $("#sim").disabled = true; try { const r = await fn("/publicar", { campanha_id: id }); fechar(); aviso("Publicada " + (r.publicado_pausado ? "(pausada)" : "")); const pend = (r.anuncios || []).filter((a) => a.pendente).length; if (pend) aviso(`${pend} anúncio(s) sem imagem PNG: gere em Criativos`, true); if (r.whatsapp && !r.whatsapp.ok) aviso(r.whatsapp.pendente, true); } catch (e) { fechar(); aviso(e.message, true); } detalheCampanha(id); }; };
+  const status = async (ativar) => { try { await fn("/status-externo", { campanha_id: id, ativar }); aviso(ativar ? "Ativada" : "Pausada"); } catch (e) { aviso(e.message, true); } detalheCampanha(id); };
+  if ($("#bpausa")) $("#bpausa").onclick = () => status(false);
+  if ($("#bativa")) $("#bativa").onclick = () => status(true);
+  $("#bdup").onclick = async () => {
+    const { id: _i, status: _s, conformidade: _c, conformidade_em: _ce, externo_id: _e, aprovado_por: _a, aprovado_em: _ae, criado_em: _cr, atualizado_em: _u, ...base } = cp;
+    const nova = chk(await sb.from("mkt_campanhas").insert({ ...base, nome: cp.nome + " (cópia)", criado_por: me.nome || me.email }).select("id").single());
+    const todos = chk(await sb.from("mkt_criativos").select("formato,variante,titulo,titulos_extras,texto_principal,descricao,cta,conceito_visual,roteiro,svg").eq("campanha_id", id).neq("status", "arquivado"));
+    if (todos.length) chk(await sb.from("mkt_criativos").insert(todos.map((x) => ({ ...x, campanha_id: nova.id }))));
+    chk(await sb.from("mkt_historico").insert({ campanha_id: nova.id, ator: me.nome || me.email, acao: "duplicada", detalhe: { origem: id } }));
+    aviso("Campanha duplicada"); campAtual = nova.id; detalheCampanha(nova.id);
+  };
+  if (editavel) $("#fcamp").onsubmit = async (e) => {
+    e.preventDefault();
+    const kws = $("#c_kw").value.split(",").map((s) => s.trim()).filter(Boolean);
+    const up = { nome: $("#c_nome").value, canal_id: $("#c_canal").value, orcamento_diario: $("#c_od").value || null, orcamento_total: $("#c_ot").value || null, inicio: $("#c_ini").value || null, fim: $("#c_fim").value || null, landing_url: $("#c_url").value || null, estrategia: $("#c_est").value || null,
+      publico: { ...pub, idade_min: Math.max(18, Number($("#c_idade").value) || 18), palavras_chave: kws }, rastreamento: { ...(cp.rastreamento || {}), mensagem_inicial: $("#c_msg").value || undefined } };
+    chk(await sb.from("mkt_campanhas").update(up).eq("id", id));
+    chk(await sb.from("mkt_historico").insert({ campanha_id: id, ator: me.nome || me.email, acao: "editada_no_painel", detalhe: up }));
+    aviso("Salvo. Rode a conformidade de novo."); detalheCampanha(id);
+  };
+}
+async function aprovar(id, confirmo) {
+  try { await fn("/aprovar", { campanha_id: id, confirmo_pendencias: confirmo }); aviso("Campanha aprovada"); } catch (e) { aviso(e.message, true); }
+  detalheCampanha(id);
+}
+
+// ---------- CRIATIVOS ----------
+async function criativos() {
+  const cs = chk(await sb.from("mkt_campanhas").select("id,nome,canal_id,landing_url").order("criado_em", { ascending: false }));
+  if (!cs.length) { $("#m").innerHTML = `<div class="card"><p class="mut">Nenhuma campanha ainda.</p></div>`; return; }
+  const sel = campAtual && cs.some((c) => c.id === campAtual) ? campAtual : cs[0].id;
+  const camp = cs.find((c) => c.id === sel);
+  const crs = chk(await sb.from("mkt_criativos").select("*").eq("campanha_id", sel).neq("status", "arquivado").order("criado_em"));
+  $("#m").innerHTML = `<div class="linha"><h2 style="margin:0">Criativos</h2><select id="selc" style="width:auto;flex:1;max-width:420px" aria-label="Campanha">${cs.map((c) => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></div>
+  <div class="prev" style="margin-top:12px">${crs.map((x) => cardCriativo(x, camp)).join("") || `<p class="mut">Sem criativos nesta campanha. Peça ao robô: "crie 5 anúncios para a campanha ${esc(camp.nome)}".</p>`}</div>`;
+  $("#selc").onchange = (e) => { campAtual = e.target.value; criativos(); };
+  $("#m").onclick = async (e) => {
+    const b = e.target.closest("[data-acao]"); if (!b) return;
+    const x = crs.find((y) => y.id === b.dataset.id);
+    if (b.dataset.acao === "png") return gerarPNG(x, b);
+    if (b.dataset.acao === "baixar") return baixarPNG(x);
+    if (b.dataset.acao === "arquivar") { chk(await sb.from("mkt_criativos").update({ status: "arquivado" }).eq("id", x.id)); criativos(); }
+    if (b.dataset.acao === "roteiro") abrir(`<h3>Roteiro / conceito</h3><pre>${esc(x.roteiro || "")}\n\n${esc(x.conceito_visual || "")}</pre><button id="fx">Fechar</button>`) || ($("#fx").onclick = fechar);
+  };
+}
+function cardCriativo(x, camp) {
+  const cf = x.conformidade;
+  const sel = cf ? (cf.ok ? `<span class="tag o">conforme</span>` : `<span class="tag e" title="${esc(cf.problemas.join("; "))}">${esc(cf.problemas.join("; "))}</span>`) : `<span class="tag">não verificado</span>`;
+  const visual = x.svg ? `<img alt="Arte ${esc(x.formato)} ${esc(x.variante)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x.svg)}">`
+    : x.formato === "search" ? `<div class="busca"><div class="u">Patrocinado · ${esc((() => { try { return new URL(camp.landing_url).hostname; } catch (_) { return "site"; } })())}</div><div class="t">${esc([x.titulo, ...(x.titulos_extras || [])].filter(Boolean).slice(0, 3).join(" | "))}</div><div>${esc(x.descricao)}</div><div class="tag o" style="margin-top:6px">WhatsApp</div></div>` : "";
+  return `<div class="card">${visual}<div class="linha" style="margin-top:8px"><strong>${esc(x.formato)} ${esc(x.variante)}</strong><span class="tag ${x.status === "aprovado" ? "o" : ""}">${esc(x.status)}</span>${x.imagem_url ? `<span class="tag a">PNG enviado</span>` : ""}</div>
+  <div style="margin:6px 0"><b>${esc(x.titulo)}</b></div><div class="mut">${esc(x.texto_principal || "")}</div><div style="margin:6px 0">${sel}</div>
+  <div class="linha">${x.svg ? `<button class="mini" data-acao="png" data-id="${esc(x.id)}">${x.imagem_url ? "Reenviar PNG" : "Gerar PNG p/ Meta"}</button><button class="mini sec" data-acao="baixar" data-id="${esc(x.id)}">Baixar</button>` : ""}${x.roteiro || x.conceito_visual ? `<button class="mini sec" data-acao="roteiro" data-id="${esc(x.id)}">Roteiro</button>` : ""}<button class="mini sec" data-acao="arquivar" data-id="${esc(x.id)}">Arquivar</button></div></div>`;
+}
+function svgParaPNG(svg) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = img.naturalWidth || 1080; c.height = img.naturalHeight || 1080; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => b ? res(b) : rej(new Error("Falha ao gerar PNG")), "image/png"); };
+    img.onerror = () => rej(new Error("Não consegui ler a arte"));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+async function gerarPNG(x, botao) {
+  botao.disabled = true;
+  try {
+    const blob = await svgParaPNG(x.svg);
+    const caminho = `${x.campanha_id}/${x.id}.png`;
+    chk(await sb.storage.from("criativos").upload(caminho, blob, { contentType: "image/png", upsert: true }));
+    const url = sb.storage.from("criativos").getPublicUrl(caminho).data.publicUrl + "?v=" + Date.now();
+    chk(await sb.from("mkt_criativos").update({ imagem_url: url }).eq("id", x.id));
+    aviso("PNG enviado: pronto para a Meta"); criativos();
+  } catch (e) { aviso(e.message, true); botao.disabled = false; }
+}
+async function baixarPNG(x) {
+  try { const b = await svgParaPNG(x.svg); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `criativo-${x.formato}-${x.variante}.png`; a.click(); } catch (e) { aviso(e.message, true); }
+}
+
+// ---------- INTELIGÊNCIA ----------
+async function inteligencia() {
+  const [rs, ap] = await Promise.all([sb.from("mkt_recomendacoes").select("*").eq("status", "aberta").order("criado_em", { ascending: false }), sb.from("mkt_aprendizados").select("*").neq("status", "rejeitado").order("criado_em", { ascending: false }).limit(40)]);
+  const recs = chk(rs), aps = chk(ap);
+  $("#m").innerHTML = `<h2>Inteligência</h2><div class="card linha"><button id="banal">Analisar agora</button><span class="mut">Roda sozinho a cada hora. Toda recomendação mostra os números que a justificam.</span></div>
+  <h3>Recomendações e alertas (${recs.length})</h3>${recs.map((r) => `<div class="card"><div class="linha"><span class="tag l">${esc(r.tipo)}</span><span class="tag ${r.prioridade === "alta" ? "e" : ""}">${esc(r.prioridade)}</span><span class="mut">${dt(r.criado_em)}</span></div><h3 style="margin-top:8px">${esc(r.titulo)}</h3><p>${esc(r.justificativa)}</p><details><summary class="mut">Dados</summary><pre>${esc(JSON.stringify(r.dados, null, 2))}</pre></details><div class="linha"><button class="mini" data-r="${esc(r.id)}" data-s="aceita">Aceitar</button><button class="mini sec" data-r="${esc(r.id)}" data-s="descartada">Descartar</button></div></div>`).join("") || `<p class="mut">Nada por enquanto.</p>`}
+  <h3>Memória de aprendizados</h3>${aps.map((a) => `<div class="card"><div class="linha"><span class="tag">${esc(a.categoria)}</span><span class="tag ${a.status === "aprovado" ? "o" : "a"}">${esc(a.status)}</span></div><p>${esc(a.texto)}</p>${a.status === "pendente" ? `<div class="linha"><button class="mini" data-a="${esc(a.id)}" data-s="aprovado">Aprovar</button><button class="mini sec" data-a="${esc(a.id)}" data-s="rejeitado">Rejeitar</button></div>` : ""}</div>`).join("") || `<p class="mut">O robô registra aprendizados quando houver dados.</p>`}
+  <div class="card"><h3>Importar resultados (CSV)</h3><p class="mut">Colunas: data;campanha;impressoes;cliques;gasto;conversas (data AAAA-MM-DD, campanha = nome exato). Use para campanhas feitas fora daqui.</p><input type="file" id="csv" accept=".csv,text/csv" aria-label="Arquivo CSV"><pre id="rcsv" hidden></pre></div>`;
+  $("#banal").onclick = async () => { $("#banal").disabled = true; try { const r = await fn("/analisar", { dias: 14 }); aviso(r.mensagem || `${r.novas} nova(s) recomendação(ões)`); inteligencia(); } catch (e) { aviso(e.message, true); $("#banal").disabled = false; } };
+  $("#m").onclick = async (e) => {
+    const r = e.target.closest("[data-r]"), a = e.target.closest("[data-a]");
+    if (r) { chk(await sb.from("mkt_recomendacoes").update({ status: r.dataset.s }).eq("id", r.dataset.r)); inteligencia(); }
+    if (a) { chk(await sb.from("mkt_aprendizados").update({ status: a.dataset.s }).eq("id", a.dataset.a)); inteligencia(); }
+  };
+  $("#csv").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const txt = await f.text(), out = $("#rcsv"); out.hidden = false;
+    const camps = chk(await sb.from("mkt_campanhas").select("id,nome"));
+    const mapa = Object.fromEntries(camps.map((c) => [c.nome.trim().toLowerCase(), c.id]));
+    const linhas = txt.split(/\r?\n/).map((l) => l.split(/[;,\t]/).map((s) => s.trim())).filter((l) => l.length >= 6 && /^\d{4}-\d{2}-\d{2}$/.test(l[0]));
+    const num = (s) => Number(String(s).replace(/\./g, "").replace(",", ".")) || 0;
+    const ok = [], erros = [];
+    for (const l of linhas) { const id = mapa[l[1].toLowerCase()]; if (!id) { erros.push(`campanha não encontrada: ${l[1]}`); continue; } ok.push({ campanha_id: id, data: l[0], impressoes: Math.round(num(l[2])), cliques: Math.round(num(l[3])), gasto: num(l[4]), conversoes: num(l[5]), fonte: "csv" }); }
+    if (ok.length) { const r = await sb.from("mkt_metricas").insert(ok); if (r.error) erros.push(r.error.message); }
+    out.textContent = `${ok.length} linha(s) importada(s).` + (erros.length ? "\n" + erros.join("\n") : "");
+  };
+}
+
+// ---------- CONEXÕES ----------
+async function conexoes() {
+  const cx = await fn("/conexoes");
+  const ROT = { nao_conectado: ["Não conectado", "#8e8e93"], aguardando_credenciais: ["Aguardando credenciais", "#e6a100"], aguardando_autorizacao: ["Aguardando autorização", "#4c8dff"], conectado: ["Conectado", "#32d74b"], erro: ["Erro de conexão", "#ff453a"] };
+  const SEG = { meta: ["META_ADS_APP_ID", "META_ADS_APP_SECRET", "META_PAGE_ID", "META_AD_ACCOUNT_ID (opcional)"], google: ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CUSTOMER_ID", "GOOGLE_ADS_LOGIN_CUSTOMER_ID (se usar conta gerente)"] };
+  $("#m").innerHTML = `<h2>Central de conexões</h2><p class="mut">Endereço de retorno para cadastrar no app da Meta e no Google Cloud: <code>${FN}/oauth/meta/retorno</code> e <code>${FN}/oauth/google/retorno</code></p>
+  ${cx.map((c) => { const [r, cor] = ROT[c.status] ?? [c.status, "#8e8e93"]; return `<div class="card"><div class="linha"><h3 style="margin:0">${esc(CANAL[c.canal_id] ?? c.canal_id)}</h3><span><span class="st-dot" style="background:${cor}"></span>${esc(r)}</span></div>
+   ${c.erro ? `<p style="color:var(--err)">${esc(c.erro)}</p>` : ""}${c.conta_externa ? `<p class="mut">Conta: ${esc(c.conta_externa)}</p>` : ""}${c.ultimo_teste ? `<p class="mut">Último teste: ${dt(c.ultimo_teste)}</p>` : ""}
+   <p class="mut">Secrets no Supabase: ${SEG[c.canal_id].map((s) => `<code>${s}</code>`).join(", ")}</p>
+   <div class="linha"><button class="mini" data-con="${esc(c.canal_id)}" ${c.status === "aguardando_credenciais" ? "disabled" : ""}>${c.status === "conectado" ? "Reconectar" : "Conectar"}</button><button class="mini sec" data-tst="${esc(c.canal_id)}" ${["aguardando_credenciais", "aguardando_autorizacao"].includes(c.status) ? "disabled" : ""}>Testar conexão</button></div></div>`; }).join("")}`;
+  $("#m").onclick = async (e) => {
+    const c = e.target.closest("[data-con]"), t = e.target.closest("[data-tst]");
+    try {
+      if (c) { const r = await fn("/oauth/iniciar", { canal: c.dataset.con }); location.href = r.url; }
+      if (t) { t.disabled = true; const r = await fn("/conexoes/testar", { canal: t.dataset.tst }); aviso(r.ok ? `Conectado: ${r.contas.length} conta(s)` : r.erro, !r.ok); conexoes(); }
+    } catch (err) { aviso(err.message, true); }
+  };
+}
+
+// ---------- CONFORMIDADE ----------
+async function conformidade() {
+  const [an, cfg] = await Promise.all([sb.from("mkt_anunciante").select("*").eq("id", 1).single(), sb.from("config").select("chave,valor").like("chave", "mkt_%")]);
+  const a = chk(an), c = Object.fromEntries(chk(cfg).map((x) => [x.chave, x.valor]));
+  const ST = ["nao_solicitada", "solicitada", "aprovada", "negada"];
+  $("#m").innerHTML = `<h2>Conformidade e limites</h2><p class="mut">Nenhuma campanha de apostas passa sem licença SPA válida, autorização da Meta / certificação do Google e público 18+.</p>
+  <form id="fa" class="card"><h3>Anunciante</h3><div class="grid" style="margin:0">
+   <div><label>Razão social</label><input id="a_rs" value="${esc(a.razao_social)}"></div><div><label>CNPJ</label><input id="a_cnpj" value="${esc(a.cnpj)}"></div>
+   <div><label>Nº autorização SPA/MF</label><input id="a_lic" value="${esc(a.licenca_spa_numero)}"></div><div><label>Validade da autorização</label><input id="a_val" type="date" value="${esc(a.licenca_spa_validade)}"></div>
+   <div><label>Domínio autorizado (.bet.br)</label><input id="a_dom" value="${esc(a.dominio_licenciado)}" placeholder="exemplo.bet.br"></div>
+   <div><label>Autorização da Meta</label><select id="a_meta">${ST.map((s) => `<option ${s === a.autorizacao_meta ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+   <div><label>Certificação do Google</label><select id="a_goo">${ST.map((s) => `<option ${s === a.certificacao_google ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
+   <button style="margin-top:12px">Salvar anunciante</button></form>
+  <form id="fw" class="card"><h3>WhatsApp de destino e limites</h3><div class="grid" style="margin:0">
+   <div><label>WhatsApp da empresa (com DDI e DDD)</label><input id="w_num" inputmode="numeric" value="${esc(c.mkt_whatsapp_numero)}" placeholder="5511999999999"></div>
+   <div><label>Mensagem inicial padrão</label><input id="w_msg" value="${esc(c.mkt_mensagem_inicial)}"></div>
+   <div><label>Orçamento diário máximo (R$)</label><input id="w_od" type="number" min="0" value="${esc(c.mkt_orcamento_diario_max)}"></div>
+   <div><label>Orçamento total máximo (R$)</label><input id="w_ot" type="number" min="0" value="${esc(c.mkt_orcamento_total_max)}"></div></div>
+   <label><input type="checkbox" id="w_pa" style="width:auto;min-height:0" ${c.mkt_publicar_pausado !== false ? "checked" : ""}> Publicar campanhas pausadas (você ativa depois de conferir na plataforma)</label>
+   <button style="margin-top:12px">Salvar</button></form>`;
+  $("#fa").onsubmit = async (e) => { e.preventDefault(); chk(await sb.from("mkt_anunciante").update({ razao_social: $("#a_rs").value || null, cnpj: $("#a_cnpj").value || null, licenca_spa_numero: $("#a_lic").value || null, licenca_spa_validade: $("#a_val").value || null, dominio_licenciado: $("#a_dom").value.trim().toLowerCase() || null, autorizacao_meta: $("#a_meta").value, certificacao_google: $("#a_goo").value, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("id", 1)); aviso("Anunciante salvo"); };
+  $("#fw").onsubmit = async (e) => {
+    e.preventDefault();
+    const sets = [["mkt_whatsapp_numero", $("#w_num").value.replace(/\D/g, "")], ["mkt_mensagem_inicial", $("#w_msg").value], ["mkt_orcamento_diario_max", Number($("#w_od").value) || 0], ["mkt_orcamento_total_max", Number($("#w_ot").value) || 0], ["mkt_publicar_pausado", $("#w_pa").checked]];
+    for (const [k, v] of sets) chk(await sb.from("config").update({ valor: v, atualizado_por: me.id, atualizado_em: new Date().toISOString() }).eq("chave", k));
+    aviso("Configurações salvas");
+  };
+}
+
+window.addEventListener("hashchange", () => { const a = location.hash.slice(1); if (me && a && a !== aba) ir(a); });
+iniciar();
+}
+</script>
+</body>
+</html>
