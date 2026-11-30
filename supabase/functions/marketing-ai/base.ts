@@ -59,7 +59,10 @@ export async function claude({ system, messages, tools, max_tokens = 4000 }) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: env("CLAUDE_MODEL_MARKETING", env("CLAUDE_MODEL", "claude-sonnet-5-5")), max_tokens, system, messages, ...(tools?.length ? { tools } : {}) }),
+    // Economia: modelo mais barato por padrão (troque com o secret CLAUDE_MODEL) e cache do prompt fixo e das ferramentas
+    body: JSON.stringify({ model: env("CLAUDE_MODEL_MARKETING", env("CLAUDE_MODEL", "claude-haiku-5-5")), max_tokens,
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages,
+      ...(tools?.length ? { tools: tools.map((t, i) => (i === tools.length - 1 ? { ...t, cache_control: { type: "ephemeral" } } : t)) } : {}) }),
   });
   const j = await r.json();
   if (!r.ok) throw new Error(`Claude API ${r.status}: ${JSON.stringify(j).slice(0, 400)}`);

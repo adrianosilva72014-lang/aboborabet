@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   const rota = url.pathname.replace(/^.*\/marketing-ai/, "") || "/";
   try {
     // ---------- públicas (sem segredos) ----------
-    if (rota === "/" && req.method === "GET") return json({ online: true, modulo: "marketing-ai", versao: 2, canais: ["meta", "google"], robo_ultra_controle: true });
+    if (rota === "/" && req.method === "GET") return json({ online: true, modulo: "marketing-ai", versao: 3, canais: ["meta", "google"], robo_ultra_controle: true, modelo_ia: Deno.env.get("CLAUDE_MODEL_MARKETING") ?? Deno.env.get("CLAUDE_MODEL") ?? "claude-haiku-5-5" });
     const oauth = rota.match(/^\/oauth\/(meta|google)\/retorno$/);
     if (oauth && req.method === "GET") {
       try { await retornoOAuth(oauth[1], url.searchParams); }
