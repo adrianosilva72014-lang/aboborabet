@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <title>Controle Pro · AboboraBet</title>
-<link rel="icon" href="logo.webp">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: app de operação premium, calmo e fluido como um app nativo de iPhone
@@ -61,9 +62,11 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
 /* topo e abas */
 .topo{position:sticky;top:0;z-index:5;border-width:0 0 1px;border-radius:0;box-shadow:none}
 .marca{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);padding-top:max(10px,env(safe-area-inset-top))}
-.marca img{height:42px;background:#fff;border-radius:14px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.logo{display:block;height:clamp(60px,7vw,84px);width:auto;max-width:calc(100vw - 150px);object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.18))}
+.l-noite{display:none}:root:not([data-theme=light]) .l-dia{display:none}:root:not([data-theme=light]) .l-noite{display:block}
+:root:not([data-theme=light]) .logo{filter:drop-shadow(0 0 18px rgba(255,122,26,.25))}
 .marca .eu{margin-left:auto;font-size:13px;color:var(--mut);text-align:right;line-height:1.3}
-.abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px auto 0;padding:5px;border-radius:999px;width:max-content;max-width:calc(100% - 2*max(4vw,14px));position:sticky;top:76px;z-index:4}
+.abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px auto 0;padding:5px;border-radius:999px;width:max-content;max-width:calc(100% - 2*max(4vw,14px));position:relative;z-index:4}
 .abas::-webkit-scrollbar{display:none}
 .abas button{flex:none;min-height:38px;padding:6px 15px;font-size:14px;border-color:transparent;background:transparent;box-shadow:none}
 .abas button.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--lar),var(--lar2));box-shadow:0 4px 14px rgba(255,94,0,.35)}
@@ -85,14 +88,14 @@ main{padding:20px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
 .tag{display:inline-block;border:1px solid var(--borda);background:var(--campo);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
 .tag.l{border-color:transparent;background:rgba(255,122,26,.16);color:var(--lar)}.tag.o{border-color:transparent;background:rgba(50,215,75,.15);color:var(--ok)}.tag.e{border-color:transparent;background:rgba(255,69,58,.14);color:var(--err)}.tag.a{border-color:transparent;background:rgba(76,141,255,.16);color:var(--azul)}
 /* interruptor do funcionário (estilo iOS) */
-.chave{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.chave{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .sw{position:relative;width:110px;height:64px;padding:0;border-radius:99px;background:var(--campo);border:1px solid var(--borda);box-shadow:inset 0 2px 6px rgba(0,0,0,.15);transition:background .35s}
 .sw::after{content:"";position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .sw.on{background:linear-gradient(180deg,var(--lar),var(--lar2));box-shadow:0 0 30px rgba(255,122,26,.45),inset 0 1px 0 rgba(255,255,255,.4)}
 .sw.on::after{transform:translateX(46px)}
 .sw:active{transform:none}
 .sw:disabled{opacity:.6}
-.chave .st{font:800 clamp(20px,5.5vw,28px)/1.05 "Baloo 2",sans-serif;overflow-wrap:anywhere}
+.chave .st{font:800 clamp(17px,5.2vw,28px)/1.05 "Baloo 2",sans-serif}
 @media(max-width:600px){.sw{width:86px;height:52px}.sw::after{width:42px;height:42px}.sw.on::after{transform:translateX(34px)}.chave{gap:12px}}
 /* conversas */
 .conv{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px}
@@ -122,8 +125,8 @@ dialog::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);ba
 .aviso{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);border-radius:999px;padding:10px 18px;z-index:20;max-width:92vw;display:none;font-weight:500;animation:entra .3s ease}
 .login{max-width:420px;margin:7vh auto;padding:0 16px}
 .login .tema{display:flex;justify-content:flex-end;margin-bottom:10px}
-.login img{width:100%;background:#fff;border-radius:24px;padding:12px;margin-bottom:16px;box-shadow:var(--sombra)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--borda)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}.marca img{height:36px}}
+.login .logo{width:100%;height:auto;max-width:none;margin:0 auto 18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--borda)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}.logo{height:auto;max-height:64px}.marca{gap:8px}.marca .eu .nome{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -175,7 +178,7 @@ function fechar() { $("#dlg").close(); }
 
 // ---------- LOGIN ----------
 function telaLogin(msg) {
-  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro">
+  $("#app").innerHTML = `<div class="login"><div class="tema">${botaoTema()}</div><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro">
   <div class="card"><h2>Entrar no painel</h2>${msg ? `<p class="mut">${esc(msg)}</p>` : ""}
   <form id="fl"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
   <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" minlength="8" required>
@@ -189,7 +192,7 @@ async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return telaLogin();
   me = (await sb.from("equipe").select("*").eq("id", session.user.id).maybeSingle()).data;
-  if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
+  if (!me || me.papel === "pendente") { $("#app").innerHTML = `<div class="login"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><div class="card"><h2>Acesso aguardando liberação</h2><p>Sua conta (${esc(session.user.email)}) foi criada. Peça ao administrador para liberar seu acesso na aba Equipe.</p><button class="sec" id="sair">Sair</button></div></div>`; $("#sair").onclick = sair; return; }
   if (canal) sb.removeChannel(canal);
   canal = sb.channel("painel").on("postgres_changes", { event: "INSERT", schema: "public", table: "mensagens" }, (p) => {
     if (aba === "conversas") { if (contatoAtual && p.new.contato_id === contatoAtual) carregarMsgs(); listarContatos(); }
@@ -200,7 +203,7 @@ async function sair() { await sb.auth.signOut(); me = null; telaLogin(); }
 
 const ABAS = [["inicio","Início"],["conversas","Conversas"],["transferencias","Transferências"],["pipeline","Pipeline"],["followups","Follow-ups"],["conhecimento","Conhecimento"],["melhorias","Melhorias",1],["prompts","Prompts",1],["relatorios","Relatórios"],["equipe","Equipe",1],["sistema","Sistema",1]];
 function moldura() {
-  $("#app").innerHTML = `<header class="topo"><div class="marca"><img src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0">${esc(me.nome || me.email)}<br><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
+  $("#app").innerHTML = `<header class="topo"><div class="marca"><img class="logo l-dia" src="logo.webp" alt="AboboraBet × Ultra Controle Pro"><img class="logo l-noite" src="logo-noite.webp" alt="AboboraBet × Ultra Controle Pro"><span style="margin-left:auto"></span>${botaoTema()}<div class="eu" style="margin-left:0"><span class="nome">${esc(me.nome || me.email)}<br></span><span class="tag l">${esc(me.papel)}</span> <a href="#" id="sair">sair</a></div></div></header>
   <nav class="abas" id="abas">${ABAS.filter((a) => !a[2] || ger()).map(([k, t]) => `<button data-a="${k}" id="ab-${k}">${t}</button>`).join("")}</nav><main id="m"></main>`;
   $("#sair").onclick = (e) => { e.preventDefault(); sair(); };
   $("#abas").onclick = (e) => { const b = e.target.closest("button"); if (b) ir(b.dataset.a); };
