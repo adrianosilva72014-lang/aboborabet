@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<title>Abóbora Crash — AboboraBet</title>
+<meta name="description" content="Abóbora Crash, o jogo original da AboboraBet. Modo demonstrativo com fichas sem valor. 18+.">
+<link rel="icon" type="image/svg+xml" href="modulo/img/abobora-crash.svg">
+<meta property="og:title" content="Abóbora Crash — AboboraBet">
+<meta property="og:description" content="O jogo original da AboboraBet. Modo demonstrativo, fichas sem valor. 18+.">
+<style>
+  html, body { margin: 0; height: 100%; background: #070707; }
+  #jogo { position: fixed; inset: 0; }
+  .inicio { position: fixed; z-index: 10; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px));
+    width: 50px; height: 50px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(0,0,0,.45); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font: 900 8.5px Arial, sans-serif; letter-spacing: .4px; text-decoration: none; }
+  .inicio:hover { background: #ff650b; border-color: #ffb21b; }
+  .inicio svg { width: 20px; height: 20px; }
+  .aviso { position: fixed; z-index: 10; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(70px + env(safe-area-inset-top, 0px)); width: 50px;
+    text-align: center; font: 800 10px Arial, sans-serif; color: #ffb21b; }
+  noscript { color: #fff; font: 16px Arial; display: block; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+  <a class="inicio" href="https://aboborabet.onrender.com/" aria-label="Voltar para a AboboraBet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg>LOBBY
+  </a>
+  <div class="aviso">18+</div>
+  <main id="jogo" aria-label="Abóbora Crash"></main>
+  <noscript>Ative o JavaScript para jogar o Abóbora Crash.</noscript>
+  <script src="modulo/abobora-crash.js"></script>
+  <script>
+    (function () {
+      var jogo = window.AboboraNativos && window.AboboraNativos['originals/abobora-crash'];
+      if (jogo) jogo.mount(document.getElementById('jogo'));
+    })();
+  </script>
+</body>
+</html>
