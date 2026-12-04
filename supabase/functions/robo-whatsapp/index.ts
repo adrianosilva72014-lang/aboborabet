@@ -114,7 +114,7 @@ async function processarEntrada(msg: any, nomePerfil?: string) {
     if (contato.atendimento_humano || contato.etapa === "bloqueado") return; // humano atendendo / bloqueado
     if (!(await getConfig("robo_ativo", false))) return; // FUNCIONÁRIO DESLIGADO: a mensagem fica no painel para a equipe
   }
-  await sleep(4000); // agrupa mensagens enviadas em sequência (e economiza: uma resposta para várias mensagens)
+  await sleep(Math.min(10000, Math.max(0, Number(await getConfig("robo_espera_ms", 1500))))); // agrupa mensagens em sequência (ajustável em config.robo_espera_ms)
   const { data: ult } = await db.from("mensagens").select("wa_message_id").eq("contato_id", contato.id).eq("direcao", "entrada").order("criado_em", { ascending: false }).limit(1).single();
   if (ult?.wa_message_id !== msg.id) return; // uma mensagem mais nova vai responder tudo junto
 
