@@ -32,13 +32,17 @@ export function dentroJanela(contato: { ultima_entrada_em?: string | null }) {
   return Date.now() - new Date(contato.ultima_entrada_em).getTime() < 23.5 * 3600 * 1000;
 }
 
+// Envio pelo Kapso (KAPSO_API_KEY, mesmo formato da Meta via proxy) ou direto pela API Cloud da Meta (WHATSAPP_TOKEN)
+export const usaKapso = () => !!env("KAPSO_API_KEY");
 export async function enviarWhats(para: string, texto: string): Promise<{ ok: boolean; id?: string; erro?: string }> {
-  const token = env("WHATSAPP_TOKEN"), phoneId = env("WHATSAPP_PHONE_NUMBER_ID");
-  if (!token || !phoneId) return { ok: false, erro: "WhatsApp não configurado (WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID)" };
+  const token = env("WHATSAPP_TOKEN"), phoneId = env("WHATSAPP_PHONE_NUMBER_ID"), kapso = usaKapso();
+  if ((!token && !kapso) || !phoneId) return { ok: false, erro: "WhatsApp não configurado (KAPSO_API_KEY ou WHATSAPP_TOKEN, e WHATSAPP_PHONE_NUMBER_ID)" };
+  const url = kapso ? `${env("KAPSO_BASE_URL", "https://api.kapso.ai/meta/whatsapp")}/${env("KAPSO_GRAPH_VERSION", "v24.0")}/${phoneId}/messages`
+    : `https://graph.facebook.com/${env("GRAPH_VERSION", "v23.0")}/${phoneId}/messages`;
   try {
-    const r = await fetch(`https://graph.facebook.com/${env("GRAPH_VERSION", "v23.0")}/${phoneId}/messages`, {
+    const r = await fetch(url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: kapso ? { "X-API-Key": env("KAPSO_API_KEY"), "Content-Type": "application/json" } : { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", to: para, type: "text", text: { body: texto.slice(0, 4000), preview_url: true } }),
     });
     const j = await r.json().catch(() => ({}));

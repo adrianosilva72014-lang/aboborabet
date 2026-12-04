@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { db, dentroJanela, enviarWhats, env, getConfig, logErro, membroPorWhats, modeloIA, sleep } from "./comum.ts";
+import { db, dentroJanela, enviarWhats, env, getConfig, logErro, membroPorWhats, modeloIA, sleep, so_digitos, usaKapso } from "./comum.ts";
 import { gerarFollowup, responder } from "./cerebro.ts";
 import { lerPainel } from "./abobora777.ts";
 import { auditar, treinar } from "./analista.ts";
@@ -36,13 +36,52 @@ async function cronOk(req: Request) {
 // Token de verificação do webhook: usa o secret se existir; senão o gerado automaticamente (mostrado ao gerente no painel)
 const verifyToken = async () => env("WHATSAPP_VERIFY_TOKEN") || (await segredo("whatsapp_verify_token"));
 
-async function assinaturaValida(req: Request, corpo: string) {
-  const segredo = env("META_APP_SECRET");
-  if (!segredo) return false; // obrigatório: sem ele qualquer um poderia forjar mensagens
-  const sig = req.headers.get("x-hub-signature-256")?.replace("sha256=", "") ?? "";
+async function hmacHex(segredo: string, corpo: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(segredo), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(corpo)));
-  return [...mac].map((b) => b.toString(16).padStart(2, "0")).join("") === sig;
+  return [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function igual(a: string, b: string) { // comparação em tempo constante
+  if (!a || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+// Assinatura obrigatória: Kapso (X-Webhook-Signature, hex) ou Meta (X-Hub-Signature-256: sha256=hex). Sem segredo = recusa.
+async function assinaturaValida(req: Request, corpo: string) {
+  const kapsoSig = req.headers.get("x-webhook-signature");
+  if (kapsoSig) return !!env("KAPSO_WEBHOOK_SECRET") && igual(kapsoSig.replace(/^sha256=/, "").toLowerCase(), await hmacHex(env("KAPSO_WEBHOOK_SECRET"), corpo));
+  const segredo = env("META_APP_SECRET");
+  if (!segredo) return false;
+  return igual((req.headers.get("x-hub-signature-256") ?? "").replace("sha256=", ""), await hmacHex(segredo, corpo));
+}
+
+// Kapso (formato próprio v2): converte para o formato da Meta que o robô já entende
+async function processarKapso(evento: string, body: any) {
+  const itens = body?.batch && Array.isArray(body.data) ? body.data : [body];
+  const tarefas: Promise<unknown>[] = [];
+  for (const it of itens) {
+    const m = it?.message ?? {}, conv = it?.conversation ?? {}, k = m.kapso ?? {};
+    if (k.origin === "business_app" && k.direction === "outbound") { // você respondeu pelo app no celular
+      tarefas.push(registrarRespostaApp(so_digitos(m.to ?? conv.phone_number ?? ""), m, conv).catch((e) => logErro("kapso_eco", e)));
+      continue;
+    }
+    if (evento === "whatsapp.message.received" || (k.direction === "inbound" && !evento.startsWith("whatsapp.message."))) {
+      const de = so_digitos(m.from ?? conv.phone_number ?? "");
+      if (!de || !m.id) { tarefas.push(logErro("kapso_webhook", "mensagem sem telefone do cliente", { evento, id: m.id })); continue; }
+      tarefas.push(processarEntrada({ ...m, from: de }, conv.contact_name).catch((e) => logErro("webhook", e)));
+    } else if (/^whatsapp\.message\.(sent|delivered|read|failed)$/.test(evento) && m.id) {
+      tarefas.push(db.from("mensagens").update({ status_envio: evento.split(".")[2], erro: m.kapso?.error ?? m.errors?.[0]?.title ?? null }).eq("wa_message_id", m.id).then(() => null));
+    }
+  }
+  return tarefas;
+}
+async function registrarRespostaApp(tel: string, m: any, conv: any) {
+  if (!tel) return;
+  const { data: c } = await db.from("contatos").select("id").eq("telefone", tel).maybeSingle();
+  if (!c) return;
+  const { error } = await db.from("mensagens").insert({ contato_id: c.id, wa_message_id: m.id ?? null, direcao: "saida", autor: "humano", texto: m.text?.body ?? m.kapso?.content ?? `[${m.type ?? "mensagem"} enviada pelo app]` });
+  if (error && error.code !== "23505") throw error;
+  if (!error) await db.from("contatos").update({ atendimento_humano: true, ultima_msg_em: new Date().toISOString() }).eq("id", c.id); // humano assumiu pelo celular
 }
 
 function extrairTexto(m: any): string {
@@ -124,16 +163,17 @@ Deno.serve(async (req) => {
         return vt && u.searchParams.get("hub.verify_token") === vt
           ? new Response(u.searchParams.get("hub.challenge") ?? "", { status: 200 }) : new Response("token inválido", { status: 403 });
       }
-      return json({ online: true, versao: 5, funcionario_ativo: await getConfig("robo_ativo", false),
+      return json({ online: true, versao: 6, funcionario_ativo: await getConfig("robo_ativo", false),
         modelo_ia: modeloIA(),
-        configurado: { whatsapp: !!(env("WHATSAPP_TOKEN") && env("WHATSAPP_PHONE_NUMBER_ID")), assinatura_meta: !!env("META_APP_SECRET"), verify_token: !!vt,
+        whatsapp_via: usaKapso() ? "kapso" : env("WHATSAPP_TOKEN") ? "meta" : "nenhum",
+        configurado: { whatsapp: !!((env("WHATSAPP_TOKEN") || env("KAPSO_API_KEY")) && env("WHATSAPP_PHONE_NUMBER_ID")), assinatura_meta: !!(env("META_APP_SECRET") || env("KAPSO_WEBHOOK_SECRET")), verify_token: !!vt,
           claude: !!(env("ANTHROPIC_API_KEY") || env("GROQ_API_KEY")), ia_gratis: !env("ANTHROPIC_API_KEY") && !!env("GROQ_API_KEY"), painel_abobora777: !!(env("ABOBORA_EMAIL") && env("ABOBORA_SENHA")), alertas_admin: !!env("ADMIN_NUMBERS") } });
     }
     if (rota === "/" && req.method === "POST") {
       const corpo = await req.text();
       if (!(await assinaturaValida(req, corpo))) return new Response("assinatura inválida ou META_APP_SECRET ausente", { status: 401 });
       const body = JSON.parse(corpo || "{}");
-      const tarefas: Promise<unknown>[] = [];
+      const tarefas: Promise<unknown>[] = body.entry ? [] : await processarKapso(req.headers.get("x-webhook-event") ?? "", body);
       for (const e of body.entry ?? []) for (const ch of e.changes ?? []) {
         const v = ch.value ?? {};
         const nome = v.contacts?.[0]?.profile?.name;
