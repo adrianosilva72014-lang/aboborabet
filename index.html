@@ -161,7 +161,7 @@ async function inicio() {
     const an = ex?.[0]?.data || {}, zap = String(ex?.[1]?.data?.valor ?? "").replace(/\D/g, ""), con = Object.fromEntries((ex?.[2]?.data || []).map((c) => [c.canal_id, c.status]));
     const itens = [
       [nv.nextLevel === "aal2", "Autenticador (Google Authenticator)", "Grátis. Protege o painel e libera ligar o robô e aprovar campanhas.", "location.hash='seguranca'"],
-      [cf.claude, "Cérebro do robô (Claude API)", "1) Crie a chave em console.anthropic.com → API Keys. 2) Cole em Secrets como ANTHROPIC_API_KEY. Pago por uso — já no modelo mais barato (Haiku) com cache.", "window.open(SECRETS)"],
+      [cf.claude, `Cérebro do robô (IA)${cf.ia_gratis ? " — Groq grátis" : ""}`, "GRÁTIS: crie uma conta em console.groq.com → API Keys → Create API Key e cole em Secrets com o nome GROQ_API_KEY. (Opcional, pago e mais inteligente: ANTHROPIC_API_KEY — se existir, ela é usada no lugar.)", "window.open(SECRETS)"],
       [cf.whatsapp && cf.assinatura_meta, "WhatsApp oficial (API Cloud da Meta)", "Siga o botão Dados do webhook (Meta) acima e cole WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET em Secrets. Responder clientes que chamaram é grátis.", "window.open(SECRETS)"],
       [cf.verify_token, "Token do webhook", "Gerado automaticamente."],
       [cf.painel_abobora777, "Leitura do painel abobora777", "Cole em Secrets ABOBORA_EMAIL e ABOBORA_SENHA (de preferência um usuário só de leitura).", "window.open(SECRETS)"],
