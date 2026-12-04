@@ -1,6 +1,6 @@
 // MARKETING AI + ROBÔ ULTRA CONTROLE (Supabase Edge Function)
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { CORS, ErroHttp, PAINEL_URL, cronOk, gerentePorJWT, json, logErro } from "./base.ts";
+import { CORS, ErroHttp, PAINEL_URL, cronOk, gerentePorJWT, json, logErro, modeloIA } from "./base.ts";
 import { verificarCampanha } from "./conformidade.ts";
 import { analisar, desempenho } from "./analise.ts";
 import { atualizarStatus, iniciarOAuth, retornoOAuth, sincronizarMetricas, testarConexao } from "./conectores.ts";
@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   const rota = url.pathname.replace(/^.*\/marketing-ai/, "") || "/";
   try {
     // ---------- públicas (sem segredos) ----------
-    if (rota === "/" && req.method === "GET") return json({ online: true, modulo: "marketing-ai", versao: 3, canais: ["meta", "google"], robo_ultra_controle: true, modelo_ia: Deno.env.get("CLAUDE_MODEL_MARKETING") ?? Deno.env.get("CLAUDE_MODEL") ?? "claude-haiku-5-5" });
+    if (rota === "/" && req.method === "GET") return json({ online: true, modulo: "marketing-ai", versao: 4, canais: ["meta", "google"], robo_ultra_controle: true, modelo_ia: modeloIA() });
     const oauth = rota.match(/^\/oauth\/(meta|google)\/retorno$/);
     if (oauth && req.method === "GET") {
       try { await retornoOAuth(oauth[1], url.searchParams); }

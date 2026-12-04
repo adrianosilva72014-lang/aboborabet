@@ -1,9 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { chamarGroq } from "./groq.ts";
 
 export const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 export const TZ = "America/Sao_Paulo";
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const iaGratis = () => !env("ANTHROPIC_API_KEY") && !!env("GROQ_API_KEY");
+export const modeloIA = () => env("ANTHROPIC_API_KEY") ? env("CLAUDE_MODEL", "claude-haiku-5-5") : env("GROQ_API_KEY") ? `groq:${env("GROQ_MODEL", "openai/gpt-oss-120b")}` : "nenhuma";
 
 export async function logErro(origem: string, mensagem: unknown, detalhe?: unknown) {
   const msg = mensagem instanceof Error ? mensagem.message : String(mensagem);
@@ -54,7 +57,8 @@ export async function enviarWhats(para: string, texto: string): Promise<{ ok: bo
 // e das ferramentas — o texto repetido em cada mensagem custa ~10% quando vem do cache.
 export async function claude(params: { system: string; messages: unknown[]; tools?: any[]; max_tokens?: number; model?: string }) {
   const key = env("ANTHROPIC_API_KEY");
-  if (!key) throw new Error("ANTHROPIC_API_KEY não configurada");
+  if (!key && env("GROQ_API_KEY")) return await chamarGroq(params, env, sleep); // IA grátis (Groq) quando não há chave da Claude
+  if (!key) throw new Error("Nenhuma IA configurada: cadastre GROQ_API_KEY (grátis) ou ANTHROPIC_API_KEY nos Secrets");
   const tools = params.tools?.length ? params.tools.map((t, i, a) => (i === a.length - 1 ? { ...t, cache_control: { type: "ephemeral" } } : t)) : undefined;
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

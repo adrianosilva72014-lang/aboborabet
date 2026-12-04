@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { db, dentroJanela, enviarWhats, env, getConfig, logErro, membroPorWhats, sleep } from "./comum.ts";
+import { db, dentroJanela, enviarWhats, env, getConfig, logErro, membroPorWhats, modeloIA, sleep } from "./comum.ts";
 import { gerarFollowup, responder } from "./cerebro.ts";
 import { lerPainel } from "./abobora777.ts";
 import { auditar, treinar } from "./analista.ts";
@@ -124,10 +124,10 @@ Deno.serve(async (req) => {
         return vt && u.searchParams.get("hub.verify_token") === vt
           ? new Response(u.searchParams.get("hub.challenge") ?? "", { status: 200 }) : new Response("token inválido", { status: 403 });
       }
-      return json({ online: true, versao: 4, funcionario_ativo: await getConfig("robo_ativo", false),
-        modelo_ia: env("CLAUDE_MODEL", "claude-haiku-5-5"),
+      return json({ online: true, versao: 5, funcionario_ativo: await getConfig("robo_ativo", false),
+        modelo_ia: modeloIA(),
         configurado: { whatsapp: !!(env("WHATSAPP_TOKEN") && env("WHATSAPP_PHONE_NUMBER_ID")), assinatura_meta: !!env("META_APP_SECRET"), verify_token: !!vt,
-          claude: !!env("ANTHROPIC_API_KEY"), painel_abobora777: !!(env("ABOBORA_EMAIL") && env("ABOBORA_SENHA")), alertas_admin: !!env("ADMIN_NUMBERS") } });
+          claude: !!(env("ANTHROPIC_API_KEY") || env("GROQ_API_KEY")), ia_gratis: !env("ANTHROPIC_API_KEY") && !!env("GROQ_API_KEY"), painel_abobora777: !!(env("ABOBORA_EMAIL") && env("ABOBORA_SENHA")), alertas_admin: !!env("ADMIN_NUMBERS") } });
     }
     if (rota === "/" && req.method === "POST") {
       const corpo = await req.text();

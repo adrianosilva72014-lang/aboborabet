@@ -1,4 +1,4 @@
-import { agoraBR, claude, db, dentroJanela, enviarWhats, getConfig, logErro, numerosEquipe, textoDe } from "./comum.ts";
+import { agoraBR, claude, db, dentroJanela, enviarWhats, getConfig, iaGratis, logErro, numerosEquipe, textoDe } from "./comum.ts";
 import { lerPainel } from "./abobora777.ts";
 
 // Camada fixa: fica no código, NÃO pode ser alterada pelo prompt editável, pela base de conhecimento nem pelo cliente.
@@ -148,8 +148,8 @@ export async function montarSystem(contato: any, membro: any) {
   return `${base}\n\nCLIENTE ATUAL (dados do CRM):\nNome: ${contato.nome ?? "desconhecido"} | Etapa: ${contato.etapa} | Tags: ${(contato.tags ?? []).join(", ") || "-"}\nMaioridade confirmada: ${contato.maior_idade_confirmada ? "sim" : "não"} | Aceita contato: ${contato.aceita_contato ? "sim" : "não"} | Autoexclusão: ${contato.autoexclusao ? "SIM" : "não"}\nResumo de longo prazo: ${contato.resumo ?? "(nenhum ainda)"}\nNotas: ${contato.notas ?? "-"}\nOportunidade aberta: ${op ? `${op.etapa} (objeções: ${(op.objecoes ?? []).join(", ") || "-"})` : "nenhuma"}\nFollow-ups pendentes: ${(fu ?? []).map((f) => `${f.agendado_para} – ${f.objetivo}`).join("; ") || "nenhum"}\nMantenha o resumo de longo prazo atualizado com atualizar_contato quando surgir algo importante.`;
 }
 
-// Economia: 20 últimas mensagens (o resumo de longo prazo do CRM guarda o resto)
-export async function historico(contatoId: string, limite = 20) {
+// Economia: 20 últimas mensagens (12 no plano grátis); o resumo de longo prazo do CRM guarda o resto
+export async function historico(contatoId: string, limite = iaGratis() ? 12 : 20) {
   const { data } = await db.from("mensagens").select("direcao, autor, texto").eq("contato_id", contatoId).order("criado_em", { ascending: false }).limit(limite);
   const msgs: { role: string; content: any }[] = [];
   for (const m of (data ?? []).reverse()) {

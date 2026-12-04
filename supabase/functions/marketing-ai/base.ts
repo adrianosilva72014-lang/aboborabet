@@ -1,5 +1,6 @@
 // Utilidades comuns do Marketing AI
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { chamarGroq } from "./groq.ts";
 
 export const env = (k, d = "") => Deno.env.get(k) ?? d;
 export const SUPABASE_URL = env("SUPABASE_URL");
@@ -55,7 +56,8 @@ export async function cronOk(req) {
 
 export async function claude({ system, messages, tools, max_tokens = 4000 }) {
   const key = env("ANTHROPIC_API_KEY");
-  if (!key) throw new Error("ANTHROPIC_API_KEY não configurada nos Secrets do Supabase");
+  if (!key && env("GROQ_API_KEY")) return await chamarGroq({ system, messages, tools, max_tokens }, env, (ms) => new Promise((r) => setTimeout(r, ms))); // IA grátis
+  if (!key) throw new Error("Nenhuma IA configurada: cadastre GROQ_API_KEY (grátis) ou ANTHROPIC_API_KEY nos Secrets do Supabase");
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -69,6 +71,7 @@ export async function claude({ system, messages, tools, max_tokens = 4000 }) {
   return j;
 }
 
+export const modeloIA = () => env("ANTHROPIC_API_KEY") ? env("CLAUDE_MODEL_MARKETING", env("CLAUDE_MODEL", "claude-haiku-5-5")) : env("GROQ_API_KEY") ? `groq:${env("GROQ_MODEL", "openai/gpt-oss-120b")}` : "nenhuma";
 export const num = (v) => Number(v ?? 0) || 0;
 export const div = (a, b) => (b ? a / b : null);
 export const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
