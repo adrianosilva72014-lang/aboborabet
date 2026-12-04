@@ -143,7 +143,7 @@ async function inicio() {
   <section class="grid">
    ${[["Conversas hoje", r.conversas_ativas], ["Mensagens recebidas", r.mensagens_recebidas], ["Respostas do robô", r.mensagens_robo], ["Novos contatos", r.contatos_novos], ["Pedindo humano", r.transferencias_abertas], ["Follow-ups pendentes", r.followups_pendentes], ["Melhorias p/ aprovar", r.sugestoes_pendentes], ["Erros abertos", r.erros_abertos]].map(([l, n]) => `<div class="card kpi"><div class="n">${esc(n ?? 0)}</div><div class="l">${l}</div></div>`).join("")}
   </section>
-  <section class="card"><div class="linha"><h3 style="margin:0">O que falta para funcionar tudo</h3>${ger() ? `<button class="mini sec" id="vwh" style="margin-left:auto">Dados do webhook (Meta)</button>` : ""}</div>
+  <section class="card"><div class="linha"><h3 style="margin:0">O que falta para funcionar tudo</h3>${ger() ? `<button class="mini sec" id="vwh" style="margin-left:auto">Conectar WhatsApp</button>` : ""}</div>
    <div id="integ" style="margin-top:10px"><span class="mut">Verificando…</span></div>
    <p class="mut">Chaves vão em Supabase → Edge Functions → Secrets. Depois de cadastrar, volte aqui: a lista atualiza sozinha.</p></section>`;
   if (ger()) $("#vwh").onclick = dadosWebhook;
@@ -162,7 +162,7 @@ async function inicio() {
     const itens = [
       [nv.nextLevel === "aal2", "Autenticador (Google Authenticator)", "Grátis. Protege o painel e libera ligar o robô e aprovar campanhas.", "location.hash='seguranca'"],
       [cf.claude, `Cérebro do robô (IA)${cf.ia_gratis ? " — Groq grátis" : ""}`, "GRÁTIS: crie uma conta em console.groq.com → API Keys → Create API Key e cole em Secrets com o nome GROQ_API_KEY. (Opcional, pago e mais inteligente: ANTHROPIC_API_KEY — se existir, ela é usada no lugar.)", "window.open(SECRETS)"],
-      [cf.whatsapp && cf.assinatura_meta, "WhatsApp oficial (API Cloud da Meta)", "Siga o botão Dados do webhook (Meta) acima e cole WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET em Secrets. Responder clientes que chamaram é grátis.", "window.open(SECRETS)"],
+      [cf.whatsapp && cf.assinatura_meta, `WhatsApp${st.whatsapp_via && st.whatsapp_via !== "nenhum" ? " via " + st.whatsapp_via : ""}`, "Mais fácil e grátis: Kapso (continua usando o app WhatsApp Business no celular). Toque em Dados do webhook acima e siga o passo a passo.", "dadosWebhook()"],
       [cf.verify_token, "Token do webhook", "Gerado automaticamente."],
       [cf.painel_abobora777, "Leitura do painel abobora777", "Cole em Secrets ABOBORA_EMAIL e ABOBORA_SENHA (de preferência um usuário só de leitura).", "window.open(SECRETS)"],
       [!!(me.whatsapp || cf.alertas_admin), "Seu WhatsApp para alertas", "Cadastre seu número na aba Equipe (grátis).", "location.hash='equipe'"],
@@ -181,18 +181,24 @@ async function dadosWebhook() {
   const r = await fetch(FN + "/config-webhook", { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }).catch(() => null);
   const d = r && r.ok ? await r.json() : null;
   if (!d) return aviso("Não consegui buscar os dados do webhook agora", true);
-  const campo = (id, v) => `<div class="linha" style="gap:8px"><input id="${id}" readonly value="${esc(v)}" style="flex:1;min-width:0"><button class="mini" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value).then(()=>aviso('Copiado'))">Copiar</button></div>`;
-  abrir(`<h3>Configurar o WhatsApp na Meta</h3>
+  const campo = (id, v) => `<div class="linha" style="gap:8px"><input id="${id}" readonly value="${esc(v)}" style="flex:1;min-width:0"><button class="mini" onclick="const i=document.getElementById('${id}');(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>aviso('Copiado')).catch(()=>{i.focus();i.select();aviso('Texto selecionado: toque e segure para copiar')})">Copiar</button></div>`;
+  abrir(`<h3>Conectar o WhatsApp</h3>
+   <label>Endereço do robô (webhook)</label>${campo("wh-url", d.webhook_url)}
+   <h4 style="margin:14px 0 4px">Opção 1 — Kapso (recomendado, grátis)</h4>
    <ol style="padding-left:18px;line-height:1.5">
-    <li>Entre em <b>developers.facebook.com</b> → seu app → <b>WhatsApp → Configuração</b>.</li>
-    <li>Em <b>Webhook</b>, clique em Editar e cole:</li></ol>
-   <label>URL de retorno</label>${campo("wh-url", d.webhook_url)}
+    <li>Crie a conta em <b>app.kapso.ai</b>.</li>
+    <li><b>Connected numbers → Connect new number → WhatsApp Business App</b>: digite o número da empresa e leia o QR code pelo app WhatsApp Business (Conversas → câmera → Conectar). Você continua usando o app normalmente.</li>
+    <li>Em <b>Webhooks</b> do número, crie um webhook com o endereço acima, marque o evento <b>whatsapp.message.received</b> (e os de status, se quiser) e copie o <b>secret</b>.</li>
+    <li>Crie uma <b>API key</b> no projeto e copie o <b>Phone number ID</b> do número.</li>
+    <li>Em <a href="#" onclick="window.open(SECRETS);return false">Secrets do Supabase</a>, crie <b>KAPSO_API_KEY</b>, <b>KAPSO_WEBHOOK_SECRET</b> e <b>WHATSAPP_PHONE_NUMBER_ID</b>.</li></ol>
+   <details style="margin-top:8px"><summary><b>Opção 2 — direto na Meta</b> (mais trabalhoso)</summary>
+   <ol style="padding-left:18px;line-height:1.5">
+    <li>Em <b>developers.facebook.com</b> → seu app → <b>WhatsApp → Configuração → Webhook</b>, cole o endereço acima e o token:</li></ol>
    <label>Token de verificação</label>${campo("wh-tk", d.verify_token)}
-   <ol start="3" style="padding-left:18px;line-height:1.5">
-    <li>Clique em <b>Verificar e salvar</b>.</li>
-    <li>Em <b>Campos do webhook</b>, ative <b>${esc(d.campo)}</b>.</li>
-    <li>Copie o <b>token permanente</b>, o <b>ID do número</b> e a <b>chave secreta do app</b> e cadastre nos Secrets do Supabase como WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET.</li></ol>
-   <p class="mut">O token de verificação só serve para a Meta confirmar o endereço; não dá acesso a nada.</p>
+   <ol start="2" style="padding-left:18px;line-height:1.5">
+    <li>Verificar e salvar; em Campos do webhook ative <b>${esc(d.campo)}</b>.</li>
+    <li>Cadastre em Secrets: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID e META_APP_SECRET.</li></ol></details>
+   <p class="mut">Se você responder um cliente pelo app no celular, o robô para de responder esse cliente até você tocar em "Resolvido e devolver ao robô".</p>
    <button onclick="fechar()">Fechar</button>`);
 }
 
@@ -457,6 +463,7 @@ async function novaSenha() {
     recuperando = false; history.replaceState(null, "", location.pathname); aviso("Senha trocada"); iniciar(); };
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") telaLogin(); if (ev === "PASSWORD_RECOVERY") novaSenha(); });
+Object.assign(window, { SECRETS, dadosWebhook, abrir, fechar, aviso }); // usados em onclick
 if (!/type=recovery/.test(location.hash)) iniciar(); // link de "esqueci a senha": espera o evento de recuperação
 }
 </script>
