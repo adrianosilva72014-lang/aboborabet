@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
         return vt && u.searchParams.get("hub.verify_token") === vt
           ? new Response(u.searchParams.get("hub.challenge") ?? "", { status: 200 }) : new Response("token inválido", { status: 403 });
       }
-      return json({ online: true, versao: 6, funcionario_ativo: await getConfig("robo_ativo", false),
+      return json({ online: true, versao: 7, numero_id: String(await getConfig("whatsapp_phone_number_id", "") || env("WHATSAPP_PHONE_NUMBER_ID")), funcionario_ativo: await getConfig("robo_ativo", false),
         modelo_ia: modeloIA(),
         whatsapp_via: usaKapso() ? "kapso" : env("WHATSAPP_TOKEN") ? "meta" : "nenhum",
         configurado: { whatsapp: !!((env("WHATSAPP_TOKEN") || env("KAPSO_API_KEY")) && env("WHATSAPP_PHONE_NUMBER_ID")), assinatura_meta: !!(env("META_APP_SECRET") || env("KAPSO_WEBHOOK_SECRET")), verify_token: !!vt,
@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
     }
     if (rota === "/" && req.method === "POST") {
       const corpo = await req.text();
-      if (!(await assinaturaValida(req, corpo))) return new Response("assinatura inválida ou META_APP_SECRET ausente", { status: 401 });
+      if (!(await assinaturaValida(req, corpo))) { await logErro("webhook_assinatura", "assinatura recusada", { evento: req.headers.get("x-webhook-event") }); return new Response("assinatura inválida ou META_APP_SECRET ausente", { status: 401 }); }
       const body = JSON.parse(corpo || "{}");
       const tarefas: Promise<unknown>[] = body.entry ? [] : await processarKapso(req.headers.get("x-webhook-event") ?? "", body);
       for (const e of body.entry ?? []) for (const ch of e.changes ?? []) {

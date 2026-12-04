@@ -35,7 +35,8 @@ export function dentroJanela(contato: { ultima_entrada_em?: string | null }) {
 // Envio pelo Kapso (KAPSO_API_KEY, mesmo formato da Meta via proxy) ou direto pela API Cloud da Meta (WHATSAPP_TOKEN)
 export const usaKapso = () => !!env("KAPSO_API_KEY");
 export async function enviarWhats(para: string, texto: string): Promise<{ ok: boolean; id?: string; erro?: string }> {
-  const token = env("WHATSAPP_TOKEN"), phoneId = env("WHATSAPP_PHONE_NUMBER_ID"), kapso = usaKapso();
+  const token = env("WHATSAPP_TOKEN"), phoneId = String(await getConfig("whatsapp_phone_number_id", "") || env("WHATSAPP_PHONE_NUMBER_ID")), kapso = usaKapso();
+  texto = texto.replace(/\*\*(.+?)\*\*/g, "*$1*").replace(/^#{1,6}\s+/gm, ""); // negrito do WhatsApp é *texto*
   if ((!token && !kapso) || !phoneId) return { ok: false, erro: "WhatsApp não configurado (KAPSO_API_KEY ou WHATSAPP_TOKEN, e WHATSAPP_PHONE_NUMBER_ID)" };
   const url = kapso ? `${env("KAPSO_BASE_URL", "https://api.kapso.ai/meta/whatsapp")}/${env("KAPSO_GRAPH_VERSION", "v24.0")}/${phoneId}/messages`
     : `https://graph.facebook.com/${env("GRAPH_VERSION", "v23.0")}/${phoneId}/messages`;
